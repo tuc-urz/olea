@@ -22,6 +22,8 @@ import { withTranslation } from "react-i18next";
 import NetInfo from '@react-native-community/netinfo';
 
 import { SearchService } from '../../libraries/core';
+import { store } from '../../libraries/core/redux/store';
+import { onUpdateSearchTopic } from '../../libraries/core/redux/actions/state';
 
 import componentStyles from "./styles";
 import IconsOpenasist from '../../libraries/icons-openasist';
@@ -47,6 +49,17 @@ function SearchView(props) {
     const [hasConnection, setHasConnection] = useState(true);
     const [inProgress, setInProgress] = useState(false);
     const [searchString, setSearchString] = useState(props.searchTopic ? props.searchTopic : '');
+    // Distinguish an untouched search from a completed search without results.
+    const [hasSearched, setHasSearched] = useState(false);
+
+    // Clear search results when the search screen is unmounted.
+    // Tab switches and opening detail modals should preserve the search state.
+    useEffect(() => {
+        return () => {
+            store.dispatch(onUpdateSearchTopic(''));
+            new SearchService().clearSearchResults();
+        };
+    }, []);
 
     const { theme, theme: { themeStyles, colors }, t } = props;
     const activeSearchCategories = props?.theme?.appSettings?.modules?.search?.activeCategories ?? SearchService.categories;
@@ -72,6 +85,15 @@ function SearchView(props) {
         [theme]
     )
 
+    // Reset the input, loading state and results when the search field is cleared.
+    const _clearSearch = () => {
+        setSearchString('');
+        setInProgress(false);
+        setHasSearched(false);
+        store.dispatch(onUpdateSearchTopic(''));
+        new SearchService().clearSearchResults();
+    };
+
     const _onPressButton = () => {
         if (searchString.length > 0) {
             _executeSearch();
@@ -82,6 +104,8 @@ function SearchView(props) {
         const includedSearches = props.theme.appSettings.modules.search.activeCategories;
         const searchService = new SearchService();
 
+        store.dispatch(onUpdateSearchTopic(searchString));
+        setHasSearched(false);
         setInProgress(true);
 
         if (searchTabIndex > 0 && searchTabRoutes.length > 0) {
@@ -90,10 +114,12 @@ function SearchView(props) {
                 searchString,
                 () => {
                     setInProgress(false);
+                    setHasSearched(true);
                 });
         } else {
             searchService.searchAll(searchString, () => {
                 setInProgress(false);
+                setHasSearched(true);
             }, includedSearches);
         }
     };
@@ -122,7 +148,13 @@ function SearchView(props) {
                 <Searchbar
                     onSubmitEditing={() => _onPressButton()}
                     onIconPress={() => _onPressButton()}
-                    onChangeText={setSearchString}
+                    onChangeText={(text) => {
+                        if (text === '') {
+                            _clearSearch();
+                        } else {
+                            setSearchString(text);
+                        }
+                    }}
                     icon={props => <IconsOpenasist {...props} icon={'search'} color={colors.icon} />}
                     style={styles.searchBar}
                     inputStyle={styles.searchBarInput}
@@ -147,11 +179,26 @@ function SearchView(props) {
                           ? <View style={styles.containerInner}>
                                 {
                                     inProgress
-                                      ? <View style={[styles.containerInner, styles.containerLoading]}>
-                                            <Text>{t('search:inProgress')}</Text>
-                                            <ActivityIndicator style={styles.activity} size="large" color={props.theme.colors.loadingIndicator} />
+                                    ? <View style={[styles.containerInner, styles.containerLoading]}>
+                                        <Text>{t('search:inProgress')}</Text>
+                                        <ActivityIndicator
+                                            style={styles.activity}
+                                            size="large"
+                                            color={props.theme.colors.loadingIndicator}
+                                        />
+                                    </View>
+                                    : !hasSearched
+                                        ? <View style={[styles.containerInner, styles.containerLoading]}>
+                                            <IconsOpenasist
+                                                icon="search"
+                                                size={48}
+                                                color={colors.icon}
+                                            />
+                                            <Text style={styles.title}>
+                                                {t('search:title')}
+                                            </Text>
                                         </View>
-                                      : <SearchResultsComponent type={route.key} {...props} />
+                                        : <SearchResultsComponent type={route.key} {...props} />
                                 }
                             </View>
                           : <View style={[styles.containerInner, styles.containerLoading]}>

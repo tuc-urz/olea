@@ -19,6 +19,9 @@ export class SearchService {
         'rooms',
     ];
 
+    // Shared across instances to prevent stale API responses from updating Redux.
+    static requestVersion = 0;
+
     constructor(){
 
     }
@@ -32,35 +35,41 @@ export class SearchService {
      * @returns {Promise<void>}
      */
     searchAll(searchString, finishedCallback, includedModules=SearchService.categories) {
-        this._clearSearchResults();
+        this.clearSearchResults();
+
+        const requestVersion = SearchService.requestVersion;
 
         const searchQueries = [];
 
         if(includedModules.includes('books')) {
             searchQueries.push(new Promise((resolve) => {
-                this._searchForBooks(searchString, resolve);
+                this._searchForBooks(searchString, resolve, requestVersion);
             }));
         }
 
         if(includedModules.includes('contacts')) {
             searchQueries.push(new Promise((resolve) => {
-                this._searchForContacts(searchString, resolve);
+                this._searchForContacts(searchString, resolve, requestVersion);
             }));
         }
 
         if(includedModules.includes('rooms')) {
             searchQueries.push(new Promise((resolve) => {
-                this._searchForRooms(searchString, resolve);
+                this._searchForRooms(searchString, resolve, requestVersion);
             }));
         }
 
       /* TODO Not required at the moment
         const searchNews = new Promise((resolve) => {
-            this._searchForNews(searchString, resolve);
+            this._searchForNews(searchString, resolve, requestVersion);
         });
        */
 
-        Promise.all(searchQueries).then(finishedCallback);
+        Promise.all(searchQueries).then(() => {
+            if (requestVersion === SearchService.requestVersion) {
+                finishedCallback();
+            }
+        });
     }
 
     /**
@@ -71,31 +80,39 @@ export class SearchService {
      * @param finishedCallback
      */
     searchByType(type, searchString, finishedCallback) {
-        this._clearSearchResults();
+        this.clearSearchResults();
+
+        const requestVersion = SearchService.requestVersion;
 
         const searchPromise = new Promise((resolve) => {
             switch(type){
                 case 'books':
-                    this._searchForBooks(searchString, resolve);
+                    this._searchForBooks(searchString, resolve, requestVersion);
                     break;
                 case 'contacts':
-                    this._searchForContacts(searchString, resolve);
+                    this._searchForContacts(searchString, resolve, requestVersion);
                     break;
                 case 'rooms':
-                    this._searchForRooms(searchString, resolve);
+                    this._searchForRooms(searchString, resolve, requestVersion);
                     break;
                 default:
-                    finishedCallback();
+                    resolve();
+                    break;
             }
         });
-        searchPromise.then(finishedCallback);
+        searchPromise.then(() => {
+            if (requestVersion === SearchService.requestVersion) {
+                finishedCallback();
+            }
+        });
     }
 
     /**
-     * Remove all results in the store
-     * @private
+     * Invalidate pending searches and clear all stored search results.
      */
-    _clearSearchResults() {
+    clearSearchResults() {
+        SearchService.requestVersion++;
+
         store.dispatch(onUpdateSearchResultsBooks(null));
         store.dispatch(onUpdateSearchResultsContacts(null));
         store.dispatch(onUpdateSearchResultsRooms(null));
@@ -109,10 +126,12 @@ export class SearchService {
      * @param finishedCallback
      * @private
      */
-    _searchForBooks(search, finishedCallback) {
+    _searchForBooks(search, finishedCallback, requestVersion) {
         let urlEncodedSearch = encodeURIComponent(search);
         libraryApi.getSearchForBooks(urlEncodedSearch, (results) => {
-            store.dispatch(onUpdateSearchResultsBooks(results));
+            if (requestVersion === SearchService.requestVersion) {
+                store.dispatch(onUpdateSearchResultsBooks(results));
+            }
             finishedCallback();
         });
     }
@@ -124,12 +143,14 @@ export class SearchService {
      * @param finishedCallback
      * @private
      */
-    _searchForContacts(search, finishedCallback) {
+    _searchForContacts(search, finishedCallback, requestVersion) {
 
         let urlEncodedSearch = encodeURIComponent(search);
 
         telephoneApi.getSearchForName(urlEncodedSearch, (results) => {
-            store.dispatch(onUpdateSearchResultsContacts(results));
+            if (requestVersion === SearchService.requestVersion) {
+                store.dispatch(onUpdateSearchResultsContacts(results));
+            }
             finishedCallback();
         });
     }
@@ -141,33 +162,41 @@ export class SearchService {
      * @param finishedCallback
      * @private
      */
-    _searchForRooms(search, finishedCallback) {
+    _searchForRooms(search, finishedCallback, requestVersion) {
 
         let urlEncodedSearch = encodeURIComponent(search);
 
         roomsApi.getSearchForRooms(urlEncodedSearch, (results) => {
-            store.dispatch(onUpdateSearchResultsRooms(results));
+            if (requestVersion === SearchService.requestVersion) {
+                store.dispatch(onUpdateSearchResultsRooms(results));
+            }
             finishedCallback();
         });
     }
     /**
-     * Search for news by the provided search string and save the result in the redux store
-     *
-     * @param search
-     * @param finishedCallback
-     * @private
-     */
-    _searchForNews(search, finishedCallback) {
-
-        let urlEncodedSearch = encodeURIComponent(search);
+    * Search for news by the provided search string and save the result in the redux store
+    *
+    * @param search
+    * @param finishedCallback
+    * @param requestVersion
+    * @private
+    */
+    _searchForNews(search, finishedCallback, requestVersion) {
         // TODO Replace with code below
         feedApi.getFeedById(3, res => {
-            store.dispatch(onUpdateSearchResultsNews(res));
+            if (requestVersion === SearchService.requestVersion) {
+                store.dispatch(onUpdateSearchResultsNews(res));
+            }
             finishedCallback();
         });
-/*
+
+        /*
+        const urlEncodedSearch = encodeURIComponent(search);
+
         feedApi.getSearchForNews(urlEncodedSearch, (results) => {
-            store.dispatch(onUpdateSearchResultsNews(results));
+            if (requestVersion === SearchService.requestVersion) {
+                store.dispatch(onUpdateSearchResultsNews(results));
+            }
             finishedCallback();
         });
         */

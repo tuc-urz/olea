@@ -1,20 +1,47 @@
 import { createStore, applyMiddleware, compose } from 'redux';
 import { offline } from '../../redux-offline';
 import offlineConfig from '../..//redux-offline/lib/defaults';
-import { persistStore, persistReducer } from 'redux-persist';
+import { persistStore, persistReducer, createTransform } from 'redux-persist';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import asyncDispatchMiddleware from './asyncDispatch';
 import rootReducer from './reducers';
 
-// Create persist config for redux-persist v6
-// This will handle persisting the entire root state
+// Reset temporary search data when persisting and restoring the Redux state.
+// Other properties of stateReducer remain unchanged.
+const searchStateTransform = createTransform(
+  (inboundState) => ({
+    ...inboundState,
+    searchTopic: '',
+    searchResults: {
+      books: null,
+      contacts: null,
+      rooms: null,
+      news: null
+    }
+  }),
+  (outboundState) => ({
+    ...outboundState,
+    searchTopic: '',
+    searchResults: {
+      books: null,
+      contacts: null,
+      rooms: null,
+      news: null
+    }
+  }),
+  { whitelist: ['stateReducer'] }
+);
+
+// Configure Redux Persist.
+// Persist all root reducers except apiReducer.
+// Temporary search data is reset by searchStateTransform.
 const persistConfig = {
   key: 'root',
   storage: AsyncStorage,
   version: 1,
-  // Persist all state except api which might contain temporary data
-  blacklist: ['apiReducer']
+  blacklist: ['apiReducer'],
+  transforms: [searchStateTransform]
 };
 
 // Wrap the root reducer with persistReducer to enable persistence

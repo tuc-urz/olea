@@ -283,7 +283,7 @@ class SearchResultsComponent extends React.Component {
 
         // Sorting results
         if (results && results.length > 0) {
-            results.sort((itemA, itemB) => {
+            results = [...results].sort((itemA, itemB) => {
                 let itemAContainsSearchString = false;
                 let itemBContainsSearchString = false;
                 if (itemA && (
