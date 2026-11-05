@@ -12,7 +12,7 @@
  * limitations under the License.
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, SafeAreaView, View, ActivityIndicator } from 'react-native';
 import { connect } from 'react-redux'
 import { Searchbar, Text, withTheme } from 'react-native-paper';
@@ -51,6 +51,9 @@ function SearchView(props) {
     const [searchString, setSearchString] = useState(props.searchTopic ? props.searchTopic : '');
     // Distinguish an untouched search from a completed search without results.
     const [hasSearched, setHasSearched] = useState(false);
+    // Track requested categories without triggering unnecessary re-renders.
+    const requestedCategoriesRef = useRef([]);
+    const [loadingCategories, setLoadingCategories] = useState([]);
 
     // Clear search results when the search screen is unmounted.
     // Tab switches and opening detail modals should preserve the search state.
@@ -90,6 +93,8 @@ function SearchView(props) {
         setSearchString('');
         setInProgress(false);
         setHasSearched(false);
+        requestedCategoriesRef.current = [];
+        setLoadingCategories([]);
         store.dispatch(onUpdateSearchTopic(''));
         new SearchService().clearSearchResults();
     };
@@ -103,6 +108,13 @@ function SearchView(props) {
     const _executeSearch = () => {
         const includedSearches = props.theme.appSettings.modules.search.activeCategories;
         const searchService = new SearchService();
+
+        // Record the categories requested by this search.
+        requestedCategoriesRef.current = searchTabIndex > 0
+            ? [searchTabRoutes[searchTabIndex].key]
+            : [...includedSearches];
+
+        setLoadingCategories([]);
 
         store.dispatch(onUpdateSearchTopic(searchString));
         setHasSearched(false);
@@ -122,6 +134,74 @@ function SearchView(props) {
                 setHasSearched(true);
             }, includedSearches);
         }
+    };
+
+    useEffect(() => {
+        if (!hasSearched || !props.searchTopic) {
+            return;
+        }
+
+        const activeRoute = searchTabRoutes[searchTabIndex]?.key;
+
+        const requiredCategories = activeRoute === 'all'
+            ? activeSearchCategories
+            : [activeRoute];
+
+        const missingCategories = requiredCategories.filter(
+            category =>
+                SearchService.categories.includes(category) &&
+                !requestedCategoriesRef.current.includes(category)
+        );
+
+        if (missingCategories.length === 0) {
+            return;
+        }
+
+        // Mark requests before starting them to avoid duplicate API calls.
+        requestedCategoriesRef.current = [
+            ...requestedCategoriesRef.current,
+            ...missingCategories
+        ];
+
+        setLoadingCategories(previous => [
+            ...previous,
+            ...missingCategories
+        ]);
+
+        const searchService = new SearchService();
+
+        missingCategories.forEach(category => {
+            searchService.searchCategory(
+                category,
+                props.searchTopic,
+                () => {
+                    setLoadingCategories(previous =>
+                        previous.filter(item => item !== category)
+                    );
+                }
+            );
+        });
+    }, [
+        hasSearched,
+        searchTabIndex,
+        props.searchTopic,
+        activeSearchCategories,
+        searchTabRoutes
+    ]);
+
+    const _isRouteLoading = (route) => {
+        if (inProgress) {
+            return true;
+        }
+
+        const categories = route.key === 'all'
+            ? activeSearchCategories
+            : [route.key];
+
+        return hasSearched && categories.some(category =>
+            loadingCategories.includes(category) ||
+            !requestedCategoriesRef.current.includes(category)
+        );
     };
 
     /**
@@ -178,8 +258,8 @@ function SearchView(props) {
                         hasConnection
                           ? <View style={styles.containerInner}>
                                 {
-                                    inProgress
-                                    ? <View style={[styles.containerInner, styles.containerLoading]}>
+                                    _isRouteLoading(route)
+                                        ? <View style={[styles.containerInner, styles.containerLoading]}>
                                         <Text>{t('search:inProgress')}</Text>
                                         <ActivityIndicator
                                             style={styles.activity}

@@ -85,7 +85,7 @@ export class SearchService {
         const requestVersion = SearchService.requestVersion;
 
         const searchPromise = new Promise((resolve) => {
-            switch(type){
+            switch (type) {
                 case 'books':
                     this._searchForBooks(searchString, resolve, requestVersion);
                     break;
@@ -100,6 +100,42 @@ export class SearchService {
                     break;
             }
         });
+
+        searchPromise.then(() => {
+            if (requestVersion === SearchService.requestVersion) {
+                finishedCallback();
+            }
+        });
+    }
+
+    /**
+     * Search a single category without clearing other search results.
+     * Uses the current request version to ignore responses after a reset.
+     *
+     * @param type
+     * @param searchString
+     * @param finishedCallback
+     */
+    searchCategory(type, searchString, finishedCallback) {
+        const requestVersion = SearchService.requestVersion;
+
+        const searchPromise = new Promise((resolve) => {
+            switch (type) {
+                case 'books':
+                    this._searchForBooks(searchString, resolve, requestVersion);
+                    break;
+                case 'contacts':
+                    this._searchForContacts(searchString, resolve, requestVersion);
+                    break;
+                case 'rooms':
+                    this._searchForRooms(searchString, resolve, requestVersion);
+                    break;
+                default:
+                    resolve();
+                    break;
+            }
+        });
+
         searchPromise.then(() => {
             if (requestVersion === SearchService.requestVersion) {
                 finishedCallback();
