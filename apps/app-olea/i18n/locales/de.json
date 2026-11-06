@@ -225,20 +225,33 @@
     "googleMaps": "Google Maps"
   },
   "search": {
-    "title": "Kontakte- und Raumsuche",
-    "inProgress": "Dieser Vorgang dauert einen Moment. Bitte warten ...",
-    "noResults": "Nichts gefunden!",
-    "noResultsTitle": "Ergebnisse nicht gefunden",
-    "noResultsSubtitle": "Wir können keinen Artikel finden, der mit Ihrer Sucheingabe übereinstimmt.",
-    "noInternetTitle": "Wir können keinen Artikel finden, der mit Ihrer Sucheingabe übereinstimmt.",
-    "tabs": {
-      "all": "Alle",
-      "books": "Bücher",
-      "contacts": "Kontakte",
-      "rooms": "Räume",
-      "news": "News"
-    }
+  "title": "Kontakte- und Raumsuche",
+  "placeholders": {
+    "all": "Personen oder Räume suchen",
+    "contacts": "Personen suchen",
+    "rooms": "Räume suchen",
+    "books": "Search books",
+    "news": "Search news"
   },
+  "hints": {
+    "all": "Suche nach Personen oder Räumen.",
+    "contacts": "Gib einen Vor- oder Nachnamen ein.",
+    "rooms": "Gib eine Raumkennung oder einen Teil davon ein.",
+    "books": "Enter a book title or search term.",
+    "news": "Enter a search term."
+  },
+  "inProgress": "Dieser Vorgang dauert einen Moment. Bitte warten ...",
+  "noResults": "Nichts gefunden!",
+  "noResultsTitle": "Keine Treffer gefunden",
+  "noResultsSubtitle": "Versuche einen anderen oder kürzeren Suchbegriff.",
+  "tabs": {
+    "all": "Alle",
+    "books": "Bücher",
+    "contacts": "Kontakte",
+    "rooms": "Räume",
+    "news": "News"
+  }
+},
   "settings": {
     "common": {
       "title": "Allgemeine Einstellungen",

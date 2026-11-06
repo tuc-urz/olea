@@ -39,6 +39,16 @@ export default function(theme) {
         searchBarInput: {
             fontSize: theme.fontSizes.xl
         },
+        searchExamplesContainer: {
+            backgroundColor: theme.colors.contentBackground,
+            paddingHorizontal: 20,
+            paddingVertical: 10
+        },
+        searchExamples: {
+            fontSize: theme.fontSizes.subtitle,
+            color: theme.colors.textLighter,
+            textAlign: 'left'
+        },
         activity: {
             marginTop: theme.paddings.default,
             width: 160,

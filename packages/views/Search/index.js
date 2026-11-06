@@ -78,6 +78,8 @@ function SearchView(props) {
         [activeSearchCategories, t]
     );
 
+    const activeSearchCategory = searchTabRoutes[searchTabIndex]?.key ?? 'all';
+
     useEffect(
         () => NetInfo.addEventListener(state => setHasConnection(state.isInternetReachable && state.isConnected)),
         [NetInfo]
@@ -239,10 +241,23 @@ function SearchView(props) {
                     style={styles.searchBar}
                     inputStyle={styles.searchBarInput}
                     value={searchString}
-                    placeholder={t('search:title') + ' ...'}
+                    placeholder={t(`search:placeholders.${activeSearchCategory}`, {
+                        defaultValue: t('search:title')
+                    })}
                     placeholderTextColor={colors.textLighter}
                     clearAccessibilityLabel={t('accessibility:search:searchBarClearButton')}
                 />
+                {activeSearchCategory === 'rooms' &&
+                    !hasSearched &&
+                    !inProgress &&
+                    !searchString &&
+                    theme?.appSettings?.modules?.search?.roomSearchExamples?.length > 0 &&
+                    <View style={styles.searchExamplesContainer}>
+                        <Text style={styles.searchExamples}>
+                            {t('search:examplesLabel', { defaultValue: 'Zum Beispiel' })}: {theme?.appSettings?.modules?.search?.roomSearchExamples?.join(' · ')}
+                        </Text>
+                    </View>
+                }
             </View>
         );
     };
@@ -275,7 +290,12 @@ function SearchView(props) {
                                                 color={colors.icon}
                                             />
                                             <Text style={styles.title}>
-                                                {t('search:title')}
+                                                {searchTabRoutes.find(tab => tab.key === route.key)?.title ?? t('search:title')}
+                                            </Text>
+                                            <Text style={styles.subtitle}>
+                                                {t(`search:hints.${route.key}`, {
+                                                    defaultValue: t('search:hints.all')
+                                                })}
                                             </Text>
                                         </View>
                                         : <SearchResultsComponent type={route.key} {...props} />
