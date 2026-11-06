@@ -22,7 +22,8 @@ import {
   Share,
   TouchableOpacity,
   ActivityIndicator,
-  Alert
+  Alert,
+  Text
 } from 'react-native'
 import { connect } from 'react-redux'
 import {
@@ -167,7 +168,9 @@ class RoomDetailComponent extends React.Component {
 
     return (
       <View style={this.styles.containerInner}>
-        <Headline style={this.styles.titleHeadline}>{roomTitle}</Headline>
+        <Headline selectable style={this.styles.titleHeadline}>
+          {roomTitle}
+        </Headline>
         {
                     (room?.building ?? null)
                       ? (
@@ -175,22 +178,25 @@ class RoomDetailComponent extends React.Component {
                           <List.Item
                             key='building'
                             title={t('room:building')}
-                            description={room.building.name}
+                            description={() => (
+                              <Text selectable style={themeStyles.textLighter}>
+                                {room.building.name}
+                              </Text>
+                            )}
                             descriptionStyle={themeStyles.textLighter}
                             titleStyle={themeStyles.searchDetailTitle}
                           />
                           <List.Item
                             key='address'
                             title={t('room:address')}
-                            description={
-                                    room.building.postaladdress + (
-                                      (room?.building?.postalcode ?? false)
-                                        ? '\n' + room.building.postalcode + ' ' + theme.appSettings.defaultCity
-                                        : ''
-                                    )
-                                }
-                            descriptionStyle={themeStyles.textLighter}
-                            titleStyle={themeStyles.searchDetailTitle}
+                            description={() => (
+                              <Text selectable style={themeStyles.textLighter}>
+                                {room.building.postaladdress +
+                                  ((room?.building?.postalcode ?? false)
+                                    ? '\n' + room.building.postalcode + ' ' + theme.appSettings.defaultCity
+                                    : '')}
+                              </Text>
+                            )}
                           />
                         </>
                         )
