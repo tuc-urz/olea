@@ -217,10 +217,9 @@ class SearchResultsComponent extends React.Component {
      * @private
      */
     _getShortTitle = (title) => {
-
-        // Handle html entities
+        // Decode entities and remove HTML-like markup.
         title = handleHtmlEntities(title);
-        title = title.replace(/<(?:.|\n)*?>/gm, '');
+
         if(title.length > 60) {
             return title.slice(0, 55) + ' ... ';
         } else {
