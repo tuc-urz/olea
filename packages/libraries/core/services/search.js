@@ -22,17 +22,13 @@ export class SearchService {
     // Shared across instances to prevent stale API responses from updating Redux.
     static requestVersion = 0;
 
-    constructor(){
-
-    }
-
     /**
-     * Search through all available search api routes
+     * Searches all enabled categories and replaces previous search results.
      *
-     * @param searchString
-     * @param finishedCallback
-     * @param includedModules
-     * @returns {Promise<void>}
+     * @param {string} searchString - Search term.
+     * @param {Function} finishedCallback - Called after all current category searches finish.
+     * @param {string[]} includedModules - Categories to include in the search.
+     * @returns {void}
      */
     searchAll(searchString, finishedCallback, includedModules=SearchService.categories) {
         this.clearSearchResults();
@@ -73,11 +69,12 @@ export class SearchService {
     }
 
     /**
-     * Search by a specific type. Ignore the rest.
+     * Searches one category and replaces previous search results.
      *
-     * @param type
-     * @param searchString
-     * @param finishedCallback
+     * @param {string} type - Category to search.
+     * @param {string} searchString - Search term.
+     * @param {Function} finishedCallback - Called when the current search finishes.
+     * @returns {void}
      */
     searchByType(type, searchString, finishedCallback) {
         this.clearSearchResults();
@@ -109,12 +106,13 @@ export class SearchService {
     }
 
     /**
-     * Search a single category without clearing other search results.
-     * Uses the current request version to ignore responses after a reset.
+     * Loads results for one category without clearing results from other categories.
+     * Reuses the current request version to preserve results from the active search.
+     * Responses from invalidated searches are ignored.
      *
-     * @param type
-     * @param searchString
-     * @param finishedCallback
+     * @param {string} type - Category to search (books, contacts or rooms).
+     * @param {string} searchString - Search term.
+     * @param {Function} finishedCallback - Called when the current request finishes.
      */
     searchCategory(type, searchString, finishedCallback) {
         const requestVersion = SearchService.requestVersion;
@@ -144,7 +142,9 @@ export class SearchService {
     }
 
     /**
-     * Invalidate pending searches and clear all stored search results.
+     * Invalidates pending search responses and clears all search results in Redux.
+     * Increasing the shared version prevents callbacks from previous searches
+     * from restoring outdated results.
      */
     clearSearchResults() {
         SearchService.requestVersion++;
@@ -156,10 +156,11 @@ export class SearchService {
     }
 
     /**
-     * Search for books by the provided search string and save the result in the redux store
+     * Searches for books and stores results only if the request is still current.
      *
-     * @param search
-     * @param finishedCallback
+     * @param {string} search - Search term.
+     * @param {Function} finishedCallback - Called after the API request completes.
+     * @param {number} requestVersion - Version used to ignore stale responses.
      * @private
      */
     _searchForBooks(search, finishedCallback, requestVersion) {
@@ -173,10 +174,11 @@ export class SearchService {
     }
 
     /**
-     * Search for contacts by the provided search string and save the result in the redux store
+     * Searches for contacts and stores results only if the request is still current.
      *
-     * @param search
-     * @param finishedCallback
+     * @param {string} search - Search term.
+     * @param {Function} finishedCallback - Called after the API request completes.
+     * @param {number} requestVersion - Version used to ignore stale responses.
      * @private
      */
     _searchForContacts(search, finishedCallback, requestVersion) {
@@ -192,10 +194,11 @@ export class SearchService {
     }
 
     /**
-     * Search for rooms by the provided search string and save the result in the redux store
+     * Searches for rooms and stores results only if the request is still current.
      *
-     * @param search
-     * @param finishedCallback
+     * @param {string} search - Search term.
+     * @param {Function} finishedCallback - Called after the API request completes.
+     * @param {number} requestVersion - Version used to ignore stale responses.
      * @private
      */
     _searchForRooms(search, finishedCallback, requestVersion) {
@@ -209,14 +212,15 @@ export class SearchService {
             finishedCallback();
         });
     }
+
     /**
-    * Search for news by the provided search string and save the result in the redux store
-    *
-    * @param search
-    * @param finishedCallback
-    * @param requestVersion
-    * @private
-    */
+     * Loads news from the configured feed and stores results only if the request is still current.
+     *
+     * @param {string} search - Reserved for the future news search implementation.
+     * @param {Function} finishedCallback - Called after the API request completes.
+     * @param {number} requestVersion - Version used to ignore stale responses.
+     * @private
+     */
     _searchForNews(search, finishedCallback, requestVersion) {
         // TODO Replace with code below
         feedApi.getFeedById(3, res => {

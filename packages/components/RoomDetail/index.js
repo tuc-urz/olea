@@ -177,17 +177,19 @@ class RoomDetailComponent extends React.Component {
                         <>
                           <List.Item
                             key='building'
+                            titleStyle={themeStyles.searchDetailTitle}
+                            descriptionStyle={themeStyles.textLighter}
                             title={t('room:building')}
                             description={() => (
                               <Text selectable style={themeStyles.textLighter}>
                                 {room.building.name}
                               </Text>
                             )}
-                            descriptionStyle={themeStyles.textLighter}
-                            titleStyle={themeStyles.searchDetailTitle}
                           />
                           <List.Item
                             key='address'
+                            titleStyle={themeStyles.searchDetailTitle}
+                            descriptionStyle={themeStyles.textLighter}
                             title={t('room:address')}
                             description={() => (
                               <Text selectable style={themeStyles.textLighter}>

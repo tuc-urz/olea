@@ -12,7 +12,13 @@
  * limitations under the License.
  */
 
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, {
+    useState,
+    useEffect,
+    useMemo,
+    useRef
+} from 'react';
+
 import { StyleSheet, SafeAreaView, View, ActivityIndicator } from 'react-native';
 import { connect } from 'react-redux'
 import { Searchbar, Text, withTheme } from 'react-native-paper';
@@ -51,7 +57,7 @@ function SearchView(props) {
     const [searchString, setSearchString] = useState(props.searchTopic ? props.searchTopic : '');
     // Distinguish an untouched search from a completed search without results.
     const [hasSearched, setHasSearched] = useState(false);
-    // Track requested categories without triggering unnecessary re-renders.
+    // Track requested categories to avoid duplicate requests when switching tabs.
     const requestedCategoriesRef = useRef([]);
     const [loadingCategories, setLoadingCategories] = useState([]);
 
@@ -90,7 +96,10 @@ function SearchView(props) {
         [theme]
     )
 
-    // Reset the input, loading state and results when the search field is cleared.
+    /**
+     * Resets the search input, loading states and stored results.
+     * Invalidates pending responses so cleared results cannot reappear.
+     */
     const _clearSearch = () => {
         setSearchString('');
         setInProgress(false);
@@ -102,11 +111,19 @@ function SearchView(props) {
     };
 
     const _onPressButton = () => {
-        if (searchString.length > 0) {
+        // Avoid invalid API requests for whitespace-only search terms.
+        if (searchString.trim().length > 0) {
             _executeSearch();
+        } else {
+            _clearSearch();
         }
     };
 
+    /**
+     * Starts a search for the selected category or all enabled categories.
+     * Tracks requested categories so missing results can be loaded
+     * when the user switches tabs.
+     */
     const _executeSearch = () => {
         const includedSearches = props.theme.appSettings.modules.search.activeCategories;
         const searchService = new SearchService();
@@ -138,6 +155,8 @@ function SearchView(props) {
         }
     };
 
+    // Load categories skipped by the initial search when the user switches tabs.
+    // Preserve existing results while fetching the missing categories.
     useEffect(() => {
         if (!hasSearched || !props.searchTopic) {
             return;
@@ -191,6 +210,12 @@ function SearchView(props) {
         searchTabRoutes
     ]);
 
+    /**
+     * Checks whether the requested route is waiting for search results.
+     *
+     * @param {{key: string}} route - Search tab route.
+     * @returns {boolean} Whether the route should display a loading indicator.
+     */
     const _isRouteLoading = (route) => {
         if (inProgress) {
             return true;

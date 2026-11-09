@@ -1,35 +1,40 @@
 import { createStore, applyMiddleware, compose } from 'redux';
 import { offline } from '../../redux-offline';
 import offlineConfig from '../..//redux-offline/lib/defaults';
-import { persistStore, persistReducer, createTransform } from 'redux-persist';
+import {
+  persistStore,
+  persistReducer,
+  createTransform
+} from 'redux-persist';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import asyncDispatchMiddleware from './asyncDispatch';
 import rootReducer from './reducers';
 
+/**
+ * Clears temporary search data while preserving other state properties.
+ *
+ * @param {Object} state - Redux stateReducer state.
+ * @returns {Object} State without temporary search data.
+ */
+function resetTemporarySearchState(state) {
+  return {
+    ...state,
+    searchTopic: '',
+    searchResults: {
+        contacts: [],
+        rooms: [],
+        books: [],
+        news: []
+    }
+  };
+}
+
 // Reset temporary search data when persisting and restoring the Redux state.
 // Other properties of stateReducer remain unchanged.
 const searchStateTransform = createTransform(
-  (inboundState) => ({
-    ...inboundState,
-    searchTopic: '',
-    searchResults: {
-      books: null,
-      contacts: null,
-      rooms: null,
-      news: null
-    }
-  }),
-  (outboundState) => ({
-    ...outboundState,
-    searchTopic: '',
-    searchResults: {
-      books: null,
-      contacts: null,
-      rooms: null,
-      news: null
-    }
-  }),
+  resetTemporarySearchState,
+  resetTemporarySearchState,
   { whitelist: ['stateReducer'] }
 );
 

@@ -225,7 +225,7 @@
     "googleMaps": "Google Maps"
   },
   "search": {
-    "title": "Contacts- and room search",
+    "title": "Contacts and room search",
     "placeholders": {
       "all": "Search people or rooms",
       "contacts": "Search people",
@@ -244,6 +244,8 @@
     "noResults": "Nothing found!",
     "noResultsTitle": "No results found",
     "noResultsSubtitle": "Try a different or shorter search term.",
+    "noInternetTitle": "No internet connection",
+    "noInternetSubtitle": "Check your internet connection and try again.",
     "tabs": {
       "all": "All",
       "books": "Books",

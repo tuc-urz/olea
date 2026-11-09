@@ -225,33 +225,35 @@
     "googleMaps": "Google Maps"
   },
   "search": {
-  "title": "Kontakte- und Raumsuche",
-  "placeholders": {
+    "title": "Kontakte- und Raumsuche",
+    "placeholders": {
     "all": "Personen oder Räume suchen",
     "contacts": "Personen suchen",
     "rooms": "Räume suchen",
-    "books": "Search books",
-    "news": "Search news"
+    "books": "Bücher suchen",
+    "news": "Nachrichten suchen"
+    },
+    "hints": {
+      "all": "Suche nach Personen oder Räumen.",
+      "contacts": "Gib einen Vor- oder Nachnamen ein.",
+      "rooms": "Gib eine Raumkennung oder einen Teil davon ein.",
+      "books": "Gib einen Buchtitel oder Suchbegriff ein.",
+      "news": "Gib einen Suchbegriff ein."
+    },
+    "inProgress": "Dieser Vorgang dauert einen Moment. Bitte warten ...",
+    "noResults": "Nichts gefunden!",
+    "noResultsTitle": "Keine Treffer gefunden",
+    "noResultsSubtitle": "Versuche einen anderen oder kürzeren Suchbegriff.",
+    "noInternetTitle": "Keine Internetverbindung",
+    "noInternetSubtitle": "Bitte überprüfe deine Internetverbindung und versuche es erneut.",
+    "tabs": {
+      "all": "Alle",
+      "books": "Bücher",
+      "contacts": "Kontakte",
+      "rooms": "Räume",
+      "news": "News"
+    }
   },
-  "hints": {
-    "all": "Suche nach Personen oder Räumen.",
-    "contacts": "Gib einen Vor- oder Nachnamen ein.",
-    "rooms": "Gib eine Raumkennung oder einen Teil davon ein.",
-    "books": "Enter a book title or search term.",
-    "news": "Enter a search term."
-  },
-  "inProgress": "Dieser Vorgang dauert einen Moment. Bitte warten ...",
-  "noResults": "Nichts gefunden!",
-  "noResultsTitle": "Keine Treffer gefunden",
-  "noResultsSubtitle": "Versuche einen anderen oder kürzeren Suchbegriff.",
-  "tabs": {
-    "all": "Alle",
-    "books": "Bücher",
-    "contacts": "Kontakte",
-    "rooms": "Räume",
-    "news": "News"
-  }
-},
   "settings": {
     "common": {
       "title": "Allgemeine Einstellungen",

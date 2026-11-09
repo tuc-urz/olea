@@ -41,8 +41,8 @@ export default function(theme) {
         },
         searchExamplesContainer: {
             backgroundColor: theme.colors.contentBackground,
-            paddingHorizontal: 20,
-            paddingVertical: 10
+            paddingHorizontal: theme.paddings.default,
+            paddingVertical: theme.paddings.small
         },
         searchExamples: {
             fontSize: theme.fontSizes.subtitle,

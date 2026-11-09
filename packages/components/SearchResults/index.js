@@ -210,10 +210,11 @@ class SearchResultsComponent extends React.Component {
 
 
     /**
-     * Prevent titles with more than 3 lines
+     * Formats a search result title by decoding entities, removing HTML-like
+     * markup and truncating long titles.
      *
-     * @param title
-     * @returns {string|*}
+     * @param {string} title - Original search result title.
+     * @returns {string} Formatted title for display.
      * @private
      */
     _getShortTitle = (title) => {
@@ -290,7 +291,7 @@ class SearchResultsComponent extends React.Component {
                     itemA.firstName && (
                         unescape(itemA.title).includes(this.props.searchString) ||
                         unescape(itemA.firstName + ' ' + itemA.lastName).includes(this.props.searchString) ||
-                        itemA.department.includes(this.props.searchString)
+                        itemA.department?.includes(this.props.searchString)
                     ) ||
                     itemA.code2017 &&
                     (
@@ -305,7 +306,7 @@ class SearchResultsComponent extends React.Component {
                     itemB.firstName && (
                         unescape(itemB.title).includes(this.props.searchString) ||
                         unescape(itemB.firstName + ' ' + itemB.lastName).includes(this.props.searchString) ||
-                        itemB.department.includes(this.props.searchString)
+                        itemB.department?.includes(this.props.searchString)
                     ) ||
                     itemB.code2017 &&
                     (
@@ -320,7 +321,7 @@ class SearchResultsComponent extends React.Component {
         }
 
         //No search results
-        if((type === this.resultTypes.all && (results === 0 || results === null)) ||
+        if((type === this.resultTypes.all && (!results || results.length === 0)) ||
             (type === this.resultTypes.books && (this.props.searchResults.books === null || this.props.searchResults.books.length === 0)) ||
             (type === this.resultTypes.contacts &&(this.props.searchResults.contacts === null || this.props.searchResults.contacts.length === 0)) ||
              (type === this.resultTypes.rooms &&(this.props.searchResults.rooms === null || this.props.searchResults.rooms.length === 0))) {
