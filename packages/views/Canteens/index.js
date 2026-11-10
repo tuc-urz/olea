@@ -280,10 +280,15 @@ export default function CanteensView (props) {
 
   const styles = useMemo(() => StyleSheet.create(componentStyles(theme)), [theme])
 
-  const disabledWeekdays = theme?.appSettings?.modules?.canteen?.disabledWeekdays ?? []
-  const weeksToRender = theme?.appSettings?.modules?.canteen?.weeksToRender ?? 1
-  const daysToRender = Duration.fromDurationLike({ week: weeksToRender }).as('days')
+  const canteenSettings = theme?.appSettings?.modules?.canteen
+  const disabledWeekdays = canteenSettings?.disabledWeekdays ?? []
+  const weeksToRender = canteenSettings?.weeksToRender ?? 1
+  const showNextWeekFromWeekday = canteenSettings?.showNextWeekFromWeekday
   const now = DateTime.now()
+  const isBeforeNextWeekRelease = showNextWeekFromWeekday != null &&
+    now.weekday < showNextWeekFromWeekday
+  const visibleWeeks = isBeforeNextWeekRelease ? 1 : weeksToRender
+  const daysToRender = Duration.fromDurationLike({ week: visibleWeeks }).as('days')
   const begin = now.startOf('week')
   const daysTabViewRoutes = generateDayRoutes(begin, daysToRender, language, disabledWeekdays)
 
