@@ -16,7 +16,7 @@ import { useState, useMemo } from 'react'
 import { StyleSheet, View, TouchableOpacity, Pressable, Linking, Alert } from 'react-native'
 
 import { connect } from 'react-redux'
-import { withTheme, Text } from 'react-native-paper'
+import { useTheme, Text } from 'react-native-paper';
 import { withTranslation } from 'react-i18next'
 
 import { onUpdateRefreshing } from '../../libraries/core'
@@ -26,9 +26,9 @@ import componentStyles from './styles'
 
 function EventCardComponent (props) {
   const componentName = EventCardComponent.name
+  const theme = useTheme();
 
   const {
-    theme,
     settings,
     times,
     type,
@@ -124,5 +124,5 @@ const mapStateToProps = (state) => ({
 })
 
 export default connect(mapStateToProps, { onUpdateRefreshing })(
-  withTranslation()(withTheme(EventCardComponent))
+  withTranslation()(EventCardComponent)
 )
