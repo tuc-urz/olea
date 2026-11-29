@@ -22,44 +22,6 @@ export default function (theme) {
     courseCard: {
       paddingLeft: 5
     },
-    verticalSeperator: {
-      height: '100%',
-      marginLeft: theme.paddings.small,
-      width: 1,
-      backgroundColor: theme.colors.listSeperator2
-    },
-    verticalSeperatorSmall: {
-      height: '15%',
-      width: 1,
-      backgroundColor: theme.colors.listSeperator2
-    },
-    courseTimeContainer: {
-      width: '15%',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: theme.colors.background
-    },
-    courseTimeContainerBigFont: {
-      width: '25%'
-    },
-    timeText: {
-      fontSize: theme.fontSizes.subtitle,
-      paddingTop: theme.paddings.small,
-      paddingBottom: theme.paddings.small
-    },
-    timeTextBig: {
-      fontSize: theme.fontSizes.m
-    },
-    courseContainer: {
-      paddingLeft: theme.paddings.small,
-      width: '100%',
-      backgroundColor: theme.colors.background,
-      paddingTop: theme.paddings.xsmall,
-      paddingBottom: theme.paddings.xsmall
-    },
-    courseContainerBigFont: {
-      width: '75%'
-    },
     type: {
       fontSize: theme.fontSizes.l,
       color: theme.colors.subtitle
@@ -82,10 +44,6 @@ export default function (theme) {
     locationLink: {
       textDecorationLine: 'underline',
       color: theme.colors.textAccent
-    },
-    addLeftRightPadding: {
-      paddingLeft: theme.paddings.xsmall,
-      paddingRight: theme.paddings.xsmall
     },
     description: {
       fontSize: theme.fontSizes.m,
