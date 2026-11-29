@@ -81,7 +81,7 @@ export default function (theme) {
     },
     locationLink: {
       textDecorationLine: 'underline',
-      color: theme.colors.eventContainerSidebar
+      color: theme.colors.textAccent
     },
     addLeftRightPadding: {
       paddingLeft: theme.paddings.xsmall,
