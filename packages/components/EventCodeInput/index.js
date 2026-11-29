@@ -53,7 +53,6 @@ import componentStyles from './styles';
  */
 export default function EventCodeInputComponent({ onClose, onPersonalEventsImported }) {
     const theme = useTheme();
-    const { colors } = theme;
     const { t } = useTranslation();
 
     const [, refreshPersonalEvents] = usePersonalEvents();
@@ -119,7 +118,7 @@ export default function EventCodeInputComponent({ onClose, onPersonalEventsImpor
                         label={t('eventCode:importButton')}
                         onPress={handleImportButtonPressed}
                     >
-                        <Headline style={styles.importButtonLabel} color={colors.buttonText}>
+                        <Headline style={styles.importButtonLabel}>
                             {t('eventCode:importButton')}
                         </Headline>
                     </TouchableOpacity>
@@ -128,7 +127,7 @@ export default function EventCodeInputComponent({ onClose, onPersonalEventsImpor
                         labelStyle={styles.importButtonLabel}
                         label={t('eventCode:importButton')}
                         onPress={() => onClose?.()}>
-                        <Headline style={styles.continueWithoutCodeButtonLabel} color={colors.buttonText}>{t('eventCode:continueWithoutCodeButton')}</Headline>
+                        <Headline style={styles.continueWithoutCodeButtonLabel}>{t('eventCode:continueWithoutCodeButton')}</Headline>
                     </TouchableOpacity>
                 </View>
 
