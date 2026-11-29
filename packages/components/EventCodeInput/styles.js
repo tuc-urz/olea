@@ -56,7 +56,7 @@ export default function(theme) {
             marginLeft: theme.paddings.small
           },
           continueWithoutCodeButtonLabel:{
-            color: theme.colors.primary,
+            color: theme.colors.textAccent,
             ...theme.fonts.medium,
             fontSize: theme.fontSizes.xl,
             lineHeight: theme.lineHeights.l,
@@ -97,7 +97,7 @@ export default function(theme) {
             marginRight: 20,
             padding: theme.paddings.small,
             flex: 1,
-            borderColor: theme.colors.primary,
+            borderColor: theme.colors.textAccent,
             borderWidth: 1,
             borderBottomRightRadius: 10,
             borderBottomLeftRadius: 10,
