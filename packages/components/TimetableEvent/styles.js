@@ -5,7 +5,7 @@ export default function (theme) {
       marginRight: theme.paddings.default,
       marginTop: 10,
       marginBottom: 10,
-      backgroundColor: theme.colors.eventContainerBackground,
+      backgroundColor: theme.colors.background,
       paddingVertical: theme.paddings.small,
       paddingHorizontal: theme.paddings.default,
       flex: 1,
