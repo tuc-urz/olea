@@ -66,6 +66,18 @@ export default function(theme) {
             paddingLeft: theme.paddings.default,
             paddingRight: theme.paddings.default
           },
+          codeInputActive: {
+            color: theme.colors.textInput
+          },
+          codeInputPlaceholder: {
+            color: theme.colors.textLighter
+          },
+          codeInputSelection: {
+            color: theme.colors.textInputSelection
+          },
+          loadingIndicator: {
+            color: theme.colors.loadingIndicator
+          },
           orText:{
             fontSize: theme.fontSizes.l,
             lineHeight: theme.lineHeights.xxl,

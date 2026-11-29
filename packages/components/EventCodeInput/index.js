@@ -102,10 +102,10 @@ export default function EventCodeInputComponent({ onClose, onPersonalEventsImpor
                 </View>
                 <View style={styles.importTextInput}>
                     <TextInput
-                        theme={{ colors: { primary: colors.textInput, placeholder: colors.textLighter } }}
+                        theme={{ colors: { primary: styles.codeInputActive.color, placeholder: styles.codeInputPlaceholder.color } }}
                         style={styles.paragraphText}
                         maxLength={8}
-                        selectionColor={colors.textInputSelection}
+                        selectionColor={styles.codeInputSelection.color}
                         label={t('eventCode:inputPlaceholder')}
                         value={personalEventsCodeInput}
                         onChangeText={text => setPersonalEventsCodeInput(text.trim())}
@@ -135,7 +135,7 @@ export default function EventCodeInputComponent({ onClose, onPersonalEventsImpor
 
                 {
                     personalEventsImportedImporting
-                        ? <ActivityIndicator style={styles.activity} size="large" color={colors.loadingIndicator} />
+                        ? <ActivityIndicator style={styles.activity} size="large" color={styles.loadingIndicator.color} />
                         : null
                 }
                 {
