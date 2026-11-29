@@ -41,15 +41,15 @@ import componentStyles from './styles';
 
 
 /**
- * View Name
+ * Eingabe der Programm-ID für den Tag der offenen Tür.
  *
- * Shows the View
+ * Erste Ansicht des Event-Moduls, solange noch keine Programm-ID hinterlegt ist.
+ * Mit einer gültigen 8-stelligen ID werden die persönlichen Veranstaltungen importiert, alternativ kann ohne ID fortgefahren werden.
+ * Alle Farben kommen aus den kontextspezifischen Schlüsseln in `./styles.js`, dadurch folgt die Ansicht dem aktiven hellen oder dunklen Theme.
  *
- * Parameters:
- *  - none
- *
- * Navigation-Parameters:
- *  - none
+ * @param {Object} props - Eigenschaften der Komponente
+ * @param {function(): void} [props.onClose] - Wird aufgerufen, wenn ohne Programm-ID fortgefahren wird
+ * @param {function(): void} [props.onPersonalEventsImported] - Wird aufgerufen, nachdem die persönlichen Veranstaltungen importiert wurden
  */
 export default function EventCodeInputComponent({ onClose, onPersonalEventsImported }) {
     const theme = useTheme();
@@ -100,6 +100,7 @@ export default function EventCodeInputComponent({ onClose, onPersonalEventsImpor
                     </Text>
                 </View>
                 <View style={styles.importTextInput}>
+                    {/* Farben des Eingabefelds kommen aus den Style-Schlüsseln codeInputActive, codeInputPlaceholder und codeInputSelection */}
                     <TextInput
                         theme={{ colors: { primary: styles.codeInputActive.color, placeholder: styles.codeInputPlaceholder.color } }}
                         style={styles.paragraphText}
