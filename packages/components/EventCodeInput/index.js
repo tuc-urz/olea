@@ -115,7 +115,6 @@ export default function EventCodeInputComponent({ onClose, onPersonalEventsImpor
                 <View style={styles.container}>
                     <TouchableOpacity
                         style={styles.importButton}
-                        label={t('eventCode:importButton')}
                         onPress={handleImportButtonPressed}
                     >
                         <Headline style={styles.importButtonLabel}>
@@ -124,7 +123,6 @@ export default function EventCodeInputComponent({ onClose, onPersonalEventsImpor
                     </TouchableOpacity>
                     <TouchableOpacity
                         style={styles.continueWithoutCodeButton}
-                        label={t('eventCode:importButton')}
                         onPress={() => onClose?.()}>
                         <Headline style={styles.continueWithoutCodeButtonLabel}>{t('eventCode:continueWithoutCodeButton')}</Headline>
                     </TouchableOpacity>
