@@ -62,22 +62,22 @@ export default function (theme) {
     },
     type: {
       fontSize: theme.fontSizes.l,
-      color: theme.colors.eventRoomText
+      color: theme.colors.subtitle
     },
     title: {
       fontSize: theme.fontSizes.xl,
       paddingTop: theme.paddings.xsmall,
-      color: theme.colors.eventTitleText
+      color: theme.colors.text
     },
     titleBigFont: {
       fontSize: theme.fontSizes.xl,
       paddingTop: theme.paddings.xsmall,
-      color: theme.colors.eventTitleText
+      color: theme.colors.text
     },
     location: {
       fontSize: theme.fontSizes.subtitle,
       paddingTop: theme.paddings.xsmall,
-      color: theme.colors.eventRoomText
+      color: theme.colors.subtitle
     },
     locationLink: {
       textDecorationLine: 'underline',
@@ -90,10 +90,10 @@ export default function (theme) {
     professorText: {
       fontSize: theme.fontSizes.m,
       paddingTop: theme.paddings.xsmall,
-      color: theme.colors.eventRoomText
+      color: theme.colors.subtitle
     },
     professorName: {
-      color: theme.colors.eventRoomText
+      color: theme.colors.lecturerNameText
     },
     otherCourseContainer: {
       padding: theme.paddings.xsmall,
