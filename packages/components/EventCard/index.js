@@ -39,23 +39,21 @@ import componentStyles from './styles'
  * @param {boolean} [props.starrable] - Zeigt einen Stern zum Auswählen der Veranstaltung
  * @param {function(boolean): void} [props.onSelectionChange] - Wird beim Antippen des Sterns mit dem neuen Auswahlzustand aufgerufen
  */
-export default function EventCardComponent (props) {
+export default function EventCardComponent ({
+  times,
+  type,
+  title,
+  location,
+  locationUrl,
+  description,
+  starrable,
+  onSelectionChange
+}) {
   const componentName = EventCardComponent.name
   const theme = useTheme();
   // Barrierefreiheits-Einstellung "Schrift vergrößern" aus dem Redux-Store
   const isBigFont = useIncreaseFontSize();
   const { t } = useTranslation();
-
-  const {
-    times,
-    type,
-    title,
-    location,
-    locationUrl,
-    description,
-    starrable,
-    onSelectionChange
-  } = props
 
   // Lokaler Auswahlzustand des Sterns, Änderungen werden der Elternkomponente über onSelectionChange mitgeteilt
   const [isSelected, setIsSelected] = useState(false)
