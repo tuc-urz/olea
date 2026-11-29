@@ -165,6 +165,10 @@ function EventTimeslotList () {
     [refreshEvents]
   )
 
+  /**
+   * Rendert das Info-Icon links in der Kopfzeile eines Zeitslots.
+   * Die Farbe kommt aus dem Style-Schlüssel `timeslotIcon`.
+   */
   function renderTimeslotIcon () {
     return (
       <View style={[theme.themeStyles.cardLeftIcon, { marginStart: 5 }]}>
@@ -173,6 +177,12 @@ function EventTimeslotList () {
     )
   }
 
+  /**
+   * Rendert den Pfeil rechts in der Kopfzeile eines Zeitslots.
+   * Ersetzt den Standard-Pfeil von react-native-paper, dessen Farbe nicht aus unserem Theme kommt und im Dunkelmodus kaum sichtbar war.
+   * @param {Object} props - Von List.Accordion übergebene Eigenschaften
+   * @param {boolean} props.isExpanded - Ob der Zeitslot aufgeklappt ist
+   */
   function renderTimeslotChevron ({ isExpanded }) {
     return (
       <List.Icon
@@ -219,11 +229,13 @@ function EventTimeslotList () {
         </List.AccordionGroup>
         )
       : (
+        // Die Veranstaltungsliste ist leer, es werden aktuell keine Veranstaltungen angeboten
         <View style={styles.content}>
           <Text style={styles.emptyText}>Es werden gerade keine Veranstalltungen angeboten</Text>
         </View>
         )
     : (
+      // Veranstaltungen werden noch geladen oder konnten nicht abgerufen werden
       <View style={styles.content}>
         <Text style={styles.emptyText}>{t('canteen:notAvailable')}</Text>
         <ActivityIndicator style={styles.activity} size='large' color={styles.loadingIndicator.color} />
@@ -294,6 +306,7 @@ export default function EventsView (props) {
     [theme]
   )
 
+  // Zurück-Button in der App-Bar
   const leftAction = useMemo(
     () => (
       <Appbar.Action
@@ -306,6 +319,7 @@ export default function EventsView (props) {
     [styles, navigation]
   )
 
+  // Button in der App-Bar, der die Eingabe des Veranstaltungscodes ein- und ausblendet
   const rightAction = useMemo(
     () => (
       <Appbar.Action
