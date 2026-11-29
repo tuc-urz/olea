@@ -265,7 +265,7 @@ const TabViewScenes = SceneMap({
 export default function EventsView (props) {
   const [personalEventsCode] = usePersonalEventsCode()
   const theme = useTheme()
-  const { colors, themeStyles } = theme
+  const { themeStyles } = theme;
   const { t } = useTranslation()
   const navigation = useNavigation()
 
@@ -297,24 +297,24 @@ export default function EventsView (props) {
   const leftAction = useMemo(
     () => (
       <Appbar.Action
-        icon={props => <IconsOpenasist {...props} icon='back' color={colors.appbarIconColor ?? colors.primaryText} />}
+        icon={props => <IconsOpenasist {...props} icon='back' color={styles.appbarIcon.color} />}
         onPress={() => {
           navigation.goBack()
         }}
       />
     ),
-    [colors, navigation]
+    [styles, navigation]
   )
 
   const rightAction = useMemo(
     () => (
       <Appbar.Action
         icon={showCodeInput ? 'table' : 'table-plus'}
-        color={colors.appbarIconColor}
+        color={styles.appbarIcon.color}
         onPress={() => setShowCodeInput(showCodeInput => !showCodeInput)}
       />
     ),
-    [showCodeInput, setShowCodeInput, colors]
+    [showCodeInput, setShowCodeInput, styles]
   )
 
   const closeCodeInput = useCallback(

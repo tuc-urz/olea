@@ -3,6 +3,9 @@ export default function(theme) {
       activity: {
         padding: 20
       },
+      appbarIcon: {
+        color: theme.colors.appbarIconColor ?? theme.colors.primaryText
+      },
       arrowIcon: {
         marginStart: 'auto',
         marginEnd: 10,
