@@ -24,8 +24,8 @@ import IconsOpenasist from '../../libraries/icons-openasist'
 
 import componentStyles from './styles'
 
-function TimetableEventComponent (props) {
-  const componentName = TimetableEventComponent.name
+function EventCardComponent (props) {
+  const componentName = EventCardComponent.name
 
   const {
     theme,
@@ -124,5 +124,5 @@ const mapStateToProps = (state) => ({
 })
 
 export default connect(mapStateToProps, { onUpdateRefreshing })(
-  withTranslation()(withTheme(TimetableEventComponent))
+  withTranslation()(withTheme(EventCardComponent))
 )

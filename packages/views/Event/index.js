@@ -49,7 +49,7 @@ import EventContextProvider, { usePersonalEvents, usePersonalEventsCode, useEven
 import AppbarComponent from '../../components/AppBar'
 import IconsOpenasist from '../../libraries/icons-openasist'
 import EventCodeInputComponent from '../../components/EventCodeInput'
-import TimetableEventComponent from '../../components/TimetableEvent'
+import EventCardComponent from '../../components/EventCard';
 
 import componentStyles from './styles'
 
@@ -108,7 +108,7 @@ function EventList ({ items: events = [], styles }) {
               const endTime = DateTime.fromISO(event.end).toLocaleString(DateTime.TIME_24_SIMPLE)
 
               return (
-                <TimetableEventComponent
+                <EventCardComponent
                   key={event.id}
                   type={event?.type ? t(`event:type:${event.type}`) : null}
                   title={event?.title}
