@@ -16,6 +16,7 @@ import { useState, useMemo } from 'react'
 import { StyleSheet, View, TouchableOpacity, Pressable, Linking, Alert } from 'react-native'
 
 import { useTheme, Text } from 'react-native-paper';
+import { useTranslation } from 'react-i18next';
 
 import { useIncreaseFontSize } from '../../libraries/core';
 import IconsOpenasist from '../../libraries/icons-openasist'
@@ -26,6 +27,7 @@ export default function EventCardComponent (props) {
   const componentName = EventCardComponent.name
   const theme = useTheme();
   const isBigFont = useIncreaseFontSize();
+  const { t } = useTranslation();
 
   const {
     times,
@@ -83,7 +85,13 @@ export default function EventCardComponent (props) {
                 ? () =>
                     Linking.openURL(locationUrl).catch((reason) => {
                       console.debug(componentName, ':', 'can`t open link', ':', reason)
-                      Alert.alert('', 'Link konnte nicht geöffnet werden.')
+                      Alert.alert(
+                        t('event:locationLinkAlert:title'),
+                        t('event:locationLinkAlert:message', { link: locationUrl }),
+                        [
+                          { text: t('event:locationLinkAlert:okButton'), style: 'default', isPreferred: true }
+                        ]
+                      );
                     })
                 : null
             }
