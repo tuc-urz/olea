@@ -107,7 +107,7 @@ function TimetableEventComponent (props) {
               <IconsOpenasist
                 icon={isSelected ? 'star-selected' : 'star'}
                 size={25}
-                color={theme.colors.eventContainerSidebar}
+                color={styles.starIcon.color}
               />
             </TouchableOpacity>
           </View>

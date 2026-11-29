@@ -104,6 +104,9 @@ export default function (theme) {
       position: 'absolute',
       top: 10,
       right: 10
+    },
+    starIcon: {
+      color: theme.colors.icon
     }
   }
 }
