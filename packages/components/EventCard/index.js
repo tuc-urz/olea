@@ -15,20 +15,19 @@
 import { useState, useMemo } from 'react'
 import { StyleSheet, View, TouchableOpacity, Pressable, Linking, Alert } from 'react-native'
 
-import { connect } from 'react-redux'
 import { useTheme, Text } from 'react-native-paper';
 
-import { onUpdateRefreshing } from '../../libraries/core'
+import { useIncreaseFontSize } from '../../libraries/core';
 import IconsOpenasist from '../../libraries/icons-openasist'
 
 import componentStyles from './styles'
 
-function EventCardComponent (props) {
+export default function EventCardComponent (props) {
   const componentName = EventCardComponent.name
   const theme = useTheme();
+  const isBigFont = useIncreaseFontSize();
 
   const {
-    settings,
     times,
     type,
     title,
@@ -38,8 +37,6 @@ function EventCardComponent (props) {
     starrable,
     onSelectionChange
   } = props
-
-  const isBigFont = settings?.settingsAccessibility?.increaseFontSize ?? false
 
   const [isSelected, setIsSelected] = useState(false)
 
@@ -115,11 +112,3 @@ function EventCardComponent (props) {
     </View>
   )
 }
-
-const mapStateToProps = (state) => ({
-  pluginComponent: state.pluginReducer.timetable.component,
-  pluginStyles: state.pluginReducer.timetable.styles,
-  settings: state.settingReducer
-})
-
-export default connect(mapStateToProps, { onUpdateRefreshing })(EventCardComponent);
