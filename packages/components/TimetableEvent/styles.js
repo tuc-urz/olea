@@ -87,12 +87,12 @@ export default function (theme) {
       paddingLeft: theme.paddings.xsmall,
       paddingRight: theme.paddings.xsmall
     },
-    professorText: {
+    description: {
       fontSize: theme.fontSizes.m,
       paddingTop: theme.paddings.xsmall,
       color: theme.colors.subtitle
     },
-    professorName: {
+    descriptionText: {
       color: theme.colors.lecturerNameText
     },
     otherCourseContainer: {

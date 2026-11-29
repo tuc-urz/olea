@@ -73,8 +73,8 @@ function TimetableEventComponent (props) {
 
         {description
           ? (
-            <Text style={styles.professorText}>
-              <Text style={styles.professorName}>{description}</Text>
+            <Text style={styles.description}>
+              <Text style={styles.descriptionText}>{description}</Text>
             </Text>
             )
           : null}
