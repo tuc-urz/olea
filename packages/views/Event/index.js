@@ -220,13 +220,13 @@ function EventTimeslotList () {
         )
       : (
         <View style={styles.content}>
-          <Text>Es werden gerade keine Veranstalltungen angeboten</Text>
+          <Text style={styles.emptyText}>Es werden gerade keine Veranstalltungen angeboten</Text>
         </View>
         )
     : (
       <View style={styles.content}>
-        <Text>{t('canteen:notAvailable')}</Text>
-        <ActivityIndicator style={styles.activity} size='large' color={theme.colors.loadingIndicator} />
+        <Text style={styles.emptyText}>{t('canteen:notAvailable')}</Text>
+        <ActivityIndicator style={styles.activity} size='large' color={styles.loadingIndicator.color} />
       </View>
       )
 }

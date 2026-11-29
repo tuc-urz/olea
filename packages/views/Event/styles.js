@@ -32,6 +32,9 @@ export default function(theme) {
         fontSize: theme.fontSizes.s,
         paddingTop: theme.paddings.xsmall
       },
+      emptyText: {
+        color: theme.colors.text
+      },
       header: {
         backgroundColor: theme.colors.background,
         padding: 10,
@@ -42,6 +45,9 @@ export default function(theme) {
       innerContainer: {
         padding: 40,
         marginTop: 200
+      },
+      loadingIndicator: {
+        color: theme.colors.loadingIndicator
       },
       timeslotChevron: {
         color: theme.colors.icon
