@@ -17,7 +17,6 @@ import { StyleSheet, View, TouchableOpacity, Pressable, Linking, Alert } from 'r
 
 import { connect } from 'react-redux'
 import { useTheme, Text } from 'react-native-paper';
-import { withTranslation } from 'react-i18next'
 
 import { onUpdateRefreshing } from '../../libraries/core'
 import IconsOpenasist from '../../libraries/icons-openasist'
@@ -123,6 +122,4 @@ const mapStateToProps = (state) => ({
   settings: state.settingReducer
 })
 
-export default connect(mapStateToProps, { onUpdateRefreshing })(
-  withTranslation()(EventCardComponent)
-)
+export default connect(mapStateToProps, { onUpdateRefreshing })(EventCardComponent);
