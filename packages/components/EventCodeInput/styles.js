@@ -46,7 +46,7 @@ export default function(theme) {
               fontSize: theme.fontSizes.l,
               lineHeight: theme.lineHeights.l,
               textDecorationLine: 'underline',
-              color: 'blue'
+              color: theme.colors.textAccent
           },
           importButtonLabel: {
             color: theme.colors.messages.noticeText,
