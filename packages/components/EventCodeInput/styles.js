@@ -39,7 +39,8 @@ export default function(theme) {
           },
           paragraphText: {
               fontSize: theme.fontSizes.l,
-              lineHeight: theme.lineHeights.l
+              lineHeight: theme.lineHeights.l,
+              color: theme.colors.text
           },
           linkText: {
               fontSize: theme.fontSizes.l,
