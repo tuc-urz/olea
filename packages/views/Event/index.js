@@ -168,9 +168,18 @@ function EventTimeslotList () {
   function renderTimeslotIcon () {
     return (
       <View style={[theme.themeStyles.cardLeftIcon, { marginStart: 5 }]}>
-        <IconsOpenasist icon='info' size={25} color={theme.colors.icon} />
+        <IconsOpenasist icon='info' size={25} color={styles.timeslotIcon.color} />
       </View>
     )
+  }
+
+  function renderTimeslotChevron ({ isExpanded }) {
+    return (
+      <List.Icon
+        icon={isExpanded ? 'chevron-up' : 'chevron-down'}
+        color={styles.timeslotChevron.color}
+      />
+    );
   }
 
   /**
@@ -186,9 +195,10 @@ function EventTimeslotList () {
         id={timeslot.id}
         title={title}
         titleNumberOfLines={0}
-        titleStyle={[styles.headerText, { color: theme.colors.text }]}
-        style={{ backgroundColor: theme.colors.background }}
+        titleStyle={styles.timeslotTitle}
+        style={styles.timeslotHeader}
         left={renderTimeslotIcon}
+        right={renderTimeslotChevron}
       >
         <View style={{ paddingLeft: 0 }}>
           <EventList items={timeslot.eventsTs} />

@@ -39,15 +39,25 @@ export default function(theme) {
         justifyContent: 'flex-start',
         alignItems: 'center',
       },
-      headerText: {
-        fontSize: theme.fontSizes.l,
-        ...theme.fonts.light,
-        marginTop: 10,
-        marginBottom: 10
-      },
       innerContainer: {
         padding: 40,
         marginTop: 200
+      },
+      timeslotChevron: {
+        color: theme.colors.icon
+      },
+      timeslotHeader: {
+        backgroundColor: theme.colors.surface ?? theme.colors.background
+      },
+      timeslotIcon: {
+        color: theme.colors.icon
+      },
+      timeslotTitle: {
+        fontSize: theme.fontSizes.l,
+        ...theme.fonts.light,
+        marginTop: 10,
+        marginBottom: 10,
+        color: theme.colors.text
       },
       title:{
         fontSize: theme.fontSizes.xxl,
