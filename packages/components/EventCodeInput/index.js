@@ -92,7 +92,7 @@ export default function EventCodeInputComponent({ onClose, onPersonalEventsImpor
                                 ? t('eventCode:inputEventCode')
                                 : <Text style={styles.paragraphText} selectable={true} dataDetectorType={'link'}>
                                     {t('eventCode:notImportedYet')}
-                                    <Text style={styles.linkText} selctable={true} dataDetectorType={'link'} onPress={() => Linking.openURL('https://www.tu-chemnitz.de/tu/veranstaltungen/tuctag/alle-angebote.html')}>
+                                    <Text style={styles.linkText} selectable={true} dataDetectorType={'link'} onPress={() => Linking.openURL('https://www.tu-chemnitz.de/tu/veranstaltungen/tuctag/alle-angebote.html')}>
                                         {t('eventCode:tucDayLinkText')}
                                     </Text>
                                 </Text>
