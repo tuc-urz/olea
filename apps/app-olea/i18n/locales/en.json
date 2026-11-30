@@ -211,7 +211,9 @@
     },
     "urls": {
       "library": "https://bibliothek.htwk-leipzig.de/en/micrositeen"
-    }
+    },
+    "openErrorTitle": "Could not open link",
+    "openErrorMessage": "Please try again or copy the link and open it in your browser."
   },
   "room": {
     "title": "Room",
@@ -374,6 +376,13 @@
     },
     "urls": {
       "feedback": "https://www.tu-chemnitz.de/urz/mail/fba.html?1-a29tbXVuaWthdGlvbkA="
+    }
+  },
+  "event": {
+    "locationLinkAlert": {
+      "title": "Unable to Open Link",
+      "message": "The link to the event location could not be opened.\n\nLink: {{link}}",
+      "okButton": "OK"
     }
   },
   "warning": {

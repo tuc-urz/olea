@@ -49,7 +49,7 @@ import EventContextProvider, { usePersonalEvents, usePersonalEventsCode, useEven
 import AppbarComponent from '../../components/AppBar'
 import IconsOpenasist from '../../libraries/icons-openasist'
 import EventCodeInputComponent from '../../components/EventCodeInput'
-import TimetableEventComponent from '../../components/TimetableEvent'
+import EventCardComponent from '../../components/EventCard';
 
 import componentStyles from './styles'
 
@@ -108,7 +108,7 @@ function EventList ({ items: events = [], styles }) {
               const endTime = DateTime.fromISO(event.end).toLocaleString(DateTime.TIME_24_SIMPLE)
 
               return (
-                <TimetableEventComponent
+                <EventCardComponent
                   key={event.id}
                   type={event?.type ? t(`event:type:${event.type}`) : null}
                   title={event?.title}
@@ -165,12 +165,31 @@ function EventTimeslotList () {
     [refreshEvents]
   )
 
+  /**
+   * Rendert das Info-Icon links in der Kopfzeile eines Zeitslots.
+   * Die Farbe kommt aus dem Style-Schlüssel `timeslotIcon`.
+   */
   function renderTimeslotIcon () {
     return (
       <View style={[theme.themeStyles.cardLeftIcon, { marginStart: 5 }]}>
-        <IconsOpenasist icon='info' size={25} color={theme.colors.icon} />
+        <IconsOpenasist icon='info' size={25} color={styles.timeslotIcon.color} />
       </View>
     )
+  }
+
+  /**
+   * Rendert den Pfeil rechts in der Kopfzeile eines Zeitslots.
+   * Ersetzt den Standard-Pfeil von react-native-paper, dessen Farbe nicht aus unserem Theme kommt und im Dunkelmodus kaum sichtbar war.
+   * @param {Object} props - Von List.Accordion übergebene Eigenschaften
+   * @param {boolean} props.isExpanded - Ob der Zeitslot aufgeklappt ist
+   */
+  function renderTimeslotChevron ({ isExpanded }) {
+    return (
+      <List.Icon
+        icon={isExpanded ? 'chevron-up' : 'chevron-down'}
+        color={styles.timeslotChevron.color}
+      />
+    );
   }
 
   /**
@@ -186,9 +205,10 @@ function EventTimeslotList () {
         id={timeslot.id}
         title={title}
         titleNumberOfLines={0}
-        titleStyle={[styles.headerText, { color: theme.colors.text }]}
-        style={{ backgroundColor: theme.colors.background }}
+        titleStyle={styles.timeslotTitle}
+        style={styles.timeslotHeader}
         left={renderTimeslotIcon}
+        right={renderTimeslotChevron}
       >
         <View style={{ paddingLeft: 0 }}>
           <EventList items={timeslot.eventsTs} />
@@ -209,14 +229,16 @@ function EventTimeslotList () {
         </List.AccordionGroup>
         )
       : (
+        // Die Veranstaltungsliste ist leer, es werden aktuell keine Veranstaltungen angeboten
         <View style={styles.content}>
-          <Text>Es werden gerade keine Veranstalltungen angeboten</Text>
+          <Text style={styles.emptyText}>Es werden gerade keine Veranstalltungen angeboten</Text>
         </View>
         )
     : (
+      // Veranstaltungen werden noch geladen oder konnten nicht abgerufen werden
       <View style={styles.content}>
-        <Text>{t('canteen:notAvailable')}</Text>
-        <ActivityIndicator style={styles.activity} size='large' color={theme.colors.loadingIndicator} />
+        <Text style={styles.emptyText}>{t('canteen:notAvailable')}</Text>
+        <ActivityIndicator style={styles.activity} size='large' color={styles.loadingIndicator.color} />
       </View>
       )
 }
@@ -255,7 +277,7 @@ const TabViewScenes = SceneMap({
 export default function EventsView (props) {
   const [personalEventsCode] = usePersonalEventsCode()
   const theme = useTheme()
-  const { colors, themeStyles } = theme
+  const { themeStyles } = theme;
   const { t } = useTranslation()
   const navigation = useNavigation()
 
@@ -284,27 +306,29 @@ export default function EventsView (props) {
     [theme]
   )
 
+  // Zurück-Button in der App-Bar
   const leftAction = useMemo(
     () => (
       <Appbar.Action
-        icon={props => <IconsOpenasist {...props} icon='back' color={colors.appbarIconColor ?? colors.primaryText} />}
+        icon={props => <IconsOpenasist {...props} icon='back' color={styles.appbarIcon.color} />}
         onPress={() => {
           navigation.goBack()
         }}
       />
     ),
-    [colors, navigation]
+    [styles, navigation]
   )
 
+  // Button in der App-Bar, der die Eingabe des Veranstaltungscodes ein- und ausblendet
   const rightAction = useMemo(
     () => (
       <Appbar.Action
         icon={showCodeInput ? 'table' : 'table-plus'}
-        color={colors.appbarIconColor}
+        color={styles.appbarIcon.color}
         onPress={() => setShowCodeInput(showCodeInput => !showCodeInput)}
       />
     ),
-    [showCodeInput, setShowCodeInput, colors]
+    [showCodeInput, setShowCodeInput, styles]
   )
 
   const closeCodeInput = useCallback(

@@ -15,35 +15,50 @@
 import { useState, useMemo } from 'react'
 import { StyleSheet, View, TouchableOpacity, Pressable, Linking, Alert } from 'react-native'
 
-import { connect } from 'react-redux'
-import { withTheme, Text } from 'react-native-paper'
-import { withTranslation } from 'react-i18next'
+import { useTheme, Text } from 'react-native-paper';
+import { useTranslation } from 'react-i18next';
 
-import { onUpdateRefreshing } from '../../libraries/core'
+import { useIncreaseFontSize } from '../../libraries/core';
 import IconsOpenasist from '../../libraries/icons-openasist'
 
 import componentStyles from './styles'
 
-function TimetableEventComponent (props) {
-  const componentName = TimetableEventComponent.name
+/**
+ * Karte für eine einzelne Veranstaltung, z. B. vom Tag der offenen Tür.
+ *
+ * Wird von der Event-Ansicht in beiden Tabs ("Meine Veranstaltungen" und "Weitere Veranstaltungen") verwendet.
+ * Alle Farben kommen aus den kontextspezifischen Schlüsseln in `./styles.js`, dadurch folgt die Karte dem aktiven hellen oder dunklen Theme.
+ *
+ * @param {Object} props - Eigenschaften der Komponente
+ * @param {{start: string, end: string}} [props.times] - Formatierte Start- und Endzeit
+ * @param {string} [props.type] - Übersetzter Veranstaltungstyp, z. B. "Vortrag"
+ * @param {string} [props.title] - Titel der Veranstaltung
+ * @param {string} [props.location] - Ort, der unter der Beschreibung angezeigt wird
+ * @param {string} [props.locationUrl] - Optionale URL, über die der Ort antippbar wird
+ * @param {string} [props.description] - Beschreibung der Veranstaltung
+ * @param {boolean} [props.starrable] - Zeigt einen Stern zum Auswählen der Veranstaltung
+ * @param {function(boolean): void} [props.onSelectionChange] - Wird beim Antippen des Sterns mit dem neuen Auswahlzustand aufgerufen
+ */
+export default function EventCardComponent ({
+  times,
+  type,
+  title,
+  location,
+  locationUrl,
+  description,
+  starrable,
+  onSelectionChange
+}) {
+  const componentName = EventCardComponent.name
+  const theme = useTheme();
+  // Barrierefreiheits-Einstellung "Schrift vergrößern" aus dem Redux-Store
+  const isBigFont = useIncreaseFontSize();
+  const { t } = useTranslation();
 
-  const {
-    theme,
-    settings,
-    times,
-    type,
-    title,
-    location,
-    locationUrl,
-    description,
-    starrable,
-    onSelectionChange
-  } = props
-
-  const isBigFont = settings?.settingsAccessibility?.increaseFontSize ?? false
-
+  // Lokaler Auswahlzustand des Sterns, Änderungen werden der Elternkomponente über onSelectionChange mitgeteilt
   const [isSelected, setIsSelected] = useState(false)
 
+  // Styles neu erzeugen, sobald sich das Theme ändert, z. B. beim Wechsel in den Dunkelmodus
   const styles = useMemo(() => StyleSheet.create(componentStyles(theme)), [theme])
 
   const handleSelectionChange = () => {
@@ -73,12 +88,13 @@ function TimetableEventComponent (props) {
 
         {description
           ? (
-            <Text style={styles.professorText}>
-              <Text style={styles.professorName}>{description}</Text>
+            <Text style={styles.description}>
+              <Text style={styles.descriptionText}>{description}</Text>
             </Text>
             )
           : null}
 
+        {/* Der Ort ist nur antippbar, wenn eine URL vorhanden ist */}
         {location
           ? (
             <Pressable
@@ -87,7 +103,14 @@ function TimetableEventComponent (props) {
                 ? () =>
                     Linking.openURL(locationUrl).catch((reason) => {
                       console.debug(componentName, ':', 'can`t open link', ':', reason)
-                      Alert.alert('', 'Link konnte nicht geöffnet werden.')
+                      // Nutzer informieren, dass der Link nicht geöffnet werden konnte, z. B. weil keine passende App vorhanden ist
+                      Alert.alert(
+                        t('event:locationLinkAlert:title'),
+                        t('event:locationLinkAlert:message', { link: locationUrl }),
+                        [
+                          { text: t('event:locationLinkAlert:okButton'), style: 'default', isPreferred: true }
+                        ]
+                      );
                     })
                 : null
             }
@@ -107,7 +130,7 @@ function TimetableEventComponent (props) {
               <IconsOpenasist
                 icon={isSelected ? 'star-selected' : 'star'}
                 size={25}
-                color={theme.colors.eventContainerSidebar}
+                color={styles.starIcon.color}
               />
             </TouchableOpacity>
           </View>
@@ -116,13 +139,3 @@ function TimetableEventComponent (props) {
     </View>
   )
 }
-
-const mapStateToProps = (state) => ({
-  pluginComponent: state.pluginReducer.timetable.component,
-  pluginStyles: state.pluginReducer.timetable.styles,
-  settings: state.settingReducer
-})
-
-export default connect(mapStateToProps, { onUpdateRefreshing })(
-  withTranslation()(withTheme(TimetableEventComponent))
-)
