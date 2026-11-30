@@ -47,7 +47,7 @@ DISABLE_ERRORS_LINTERS:
 # Disabled entirely: ts-standard cannot run without a tsconfig.json
 # (repo has a single .ts file), so it only emits a setup error.
 DISABLE_LINTERS:
-  - TYPESCRIPT_TS_STANDARD
+  - TYPESCRIPT_STANDARD
 
 # Uncomment if you want MegaLinter to detect errors but not block CI to pass
 # DISABLE_ERRORS: true
