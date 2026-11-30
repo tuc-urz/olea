@@ -78,6 +78,7 @@ function QuickLinksComponent ({ theme, theme: { colors } }) {
   function shareQuicklink (url, title) {
     Share.share({
       message: url,
+      url,
       title
     }).catch((error) => {
       console.warn('Could not share quicklink:', error)
