@@ -41,19 +41,18 @@ import componentStyles from './styles';
 
 
 /**
- * View Name
+ * Eingabe der Programm-ID für den Tag der offenen Tür.
  *
- * Shows the View
+ * Erste Ansicht des Event-Moduls, solange noch keine Programm-ID hinterlegt ist.
+ * Mit einer gültigen 8-stelligen ID werden die persönlichen Veranstaltungen importiert, alternativ kann ohne ID fortgefahren werden.
+ * Alle Farben kommen aus den kontextspezifischen Schlüsseln in `./styles.js`, dadurch folgt die Ansicht dem aktiven hellen oder dunklen Theme.
  *
- * Parameters:
- *  - none
- *
- * Navigation-Parameters:
- *  - none
+ * @param {Object} props - Eigenschaften der Komponente
+ * @param {function(): void} [props.onClose] - Wird aufgerufen, wenn ohne Programm-ID fortgefahren wird
+ * @param {function(): void} [props.onPersonalEventsImported] - Wird aufgerufen, nachdem die persönlichen Veranstaltungen importiert wurden
  */
 export default function EventCodeInputComponent({ onClose, onPersonalEventsImported }) {
     const theme = useTheme();
-    const { colors } = theme;
     const { t } = useTranslation();
 
     const [, refreshPersonalEvents] = usePersonalEvents();
@@ -93,7 +92,7 @@ export default function EventCodeInputComponent({ onClose, onPersonalEventsImpor
                                 ? t('eventCode:inputEventCode')
                                 : <Text style={styles.paragraphText} selectable={true} dataDetectorType={'link'}>
                                     {t('eventCode:notImportedYet')}
-                                    <Text style={styles.linkText} selctable={true} dataDetectorType={'link'} onPress={() => Linking.openURL('https://www.tu-chemnitz.de/tu/veranstaltungen/tuctag/alle-angebote.html')}>
+                                    <Text style={styles.linkText} selectable={true} dataDetectorType={'link'} onPress={() => Linking.openURL('https://www.tu-chemnitz.de/tu/veranstaltungen/tuctag/alle-angebote.html')}>
                                         {t('eventCode:tucDayLinkText')}
                                     </Text>
                                 </Text>
@@ -101,11 +100,12 @@ export default function EventCodeInputComponent({ onClose, onPersonalEventsImpor
                     </Text>
                 </View>
                 <View style={styles.importTextInput}>
+                    {/* Farben des Eingabefelds kommen aus den Style-Schlüsseln codeInputActive, codeInputPlaceholder und codeInputSelection */}
                     <TextInput
-                        theme={{ colors: { primary: colors.textInput, placeholder: colors.textLighter } }}
+                        theme={{ colors: { primary: styles.codeInputActive.color, placeholder: styles.codeInputPlaceholder.color } }}
                         style={styles.paragraphText}
                         maxLength={8}
-                        selectionColor={colors.textInputSelection}
+                        selectionColor={styles.codeInputSelection.color}
                         label={t('eventCode:inputPlaceholder')}
                         value={personalEventsCodeInput}
                         onChangeText={text => setPersonalEventsCodeInput(text.trim())}
@@ -115,27 +115,23 @@ export default function EventCodeInputComponent({ onClose, onPersonalEventsImpor
                 <View style={styles.container}>
                     <TouchableOpacity
                         style={styles.importButton}
-                        labelStyle={styles.importButtonLabel}
-                        label={t('eventCode:importButton')}
                         onPress={handleImportButtonPressed}
                     >
-                        <Headline style={styles.importButtonLabel} color={colors.buttonText}>
+                        <Headline style={styles.importButtonLabel}>
                             {t('eventCode:importButton')}
                         </Headline>
                     </TouchableOpacity>
                     <TouchableOpacity
                         style={styles.continueWithoutCodeButton}
-                        labelStyle={styles.importButtonLabel}
-                        label={t('eventCode:importButton')}
                         onPress={() => onClose?.()}>
-                        <Headline style={styles.continueWithoutCodeButtonLabel} color={colors.buttonText}>{t('eventCode:continueWithoutCodeButton')}</Headline>
+                        <Headline style={styles.continueWithoutCodeButtonLabel}>{t('eventCode:continueWithoutCodeButton')}</Headline>
                     </TouchableOpacity>
                 </View>
 
 
                 {
                     personalEventsImportedImporting
-                        ? <ActivityIndicator style={styles.activity} size="large" color={colors.loadingIndicator} />
+                        ? <ActivityIndicator style={styles.activity} size="large" color={styles.loadingIndicator.color} />
                         : null
                 }
                 {
