@@ -231,13 +231,13 @@ function EventTimeslotList () {
       : (
         // Die Veranstaltungsliste ist leer, es werden aktuell keine Veranstaltungen angeboten
         <View style={styles.content}>
-          <Text style={styles.emptyText}>Es werden gerade keine Veranstalltungen angeboten</Text>
+          <Text style={styles.emptyText}>{t('event:allEvents:empty')}</Text>
         </View>
         )
     : (
       // Veranstaltungen werden noch geladen oder konnten nicht abgerufen werden
       <View style={styles.content}>
-        <Text style={styles.emptyText}>{t('canteen:notAvailable')}</Text>
+        <Text style={styles.emptyText}>{t('event:allEvents:loading')}</Text>
         <ActivityIndicator style={styles.activity} size='large' color={styles.loadingIndicator.color} />
       </View>
       )
