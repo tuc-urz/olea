@@ -87,8 +87,9 @@ export default function EventCodeInputComponent({ onClose, onPersonalEventsImpor
             <KeyboardAvoidingView behavior={"padding"} >
                 <View style={styles.paragraph}>
                     <Text style={styles.paragraphText} selectable={true} dataDetectorType={'link'}>
+                        {/* Der gespeicherte Code entscheidet über den Text, damit er beim Tippen nicht wechselt */}
                         {
-                            personalEventsCodeInput
+                            personalEventsCode
                                 ? t('eventCode:inputEventCode')
                                 : <Text style={styles.paragraphText} selectable={true} dataDetectorType={'link'}>
                                     {t('eventCode:notImportedYet')}

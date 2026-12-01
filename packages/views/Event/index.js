@@ -95,7 +95,7 @@ function generateTimeslots (allEvents, start, end, length) {
  * @param {Object} props - Component props.
  * @param {Object[]} [props.items=[]] - Events to display in their existing order.
  */
-function EventList ({ items: events = [], styles }) {
+function EventList ({ items: events = [] }) {
   const { t } = useTranslation()
 
   return (
@@ -231,26 +231,20 @@ function EventTimeslotList () {
       : (
         // Die Veranstaltungsliste ist leer, es werden aktuell keine Veranstaltungen angeboten
         <View style={styles.content}>
-          <Text style={styles.emptyText}>Es werden gerade keine Veranstalltungen angeboten</Text>
+          <Text style={styles.emptyText}>{t('event:allEvents:empty')}</Text>
         </View>
         )
     : (
       // Veranstaltungen werden noch geladen oder konnten nicht abgerufen werden
       <View style={styles.content}>
-        <Text style={styles.emptyText}>{t('canteen:notAvailable')}</Text>
+        <Text style={styles.emptyText}>{t('event:allEvents:loading')}</Text>
         <ActivityIndicator style={styles.activity} size='large' color={styles.loadingIndicator.color} />
       </View>
       )
 }
 
 function SelectedEventList () {
-  const theme = useTheme()
   const [personalEvents, refreshPersonalEvents] = usePersonalEvents()
-
-  const styles = useMemo(
-    () => StyleSheet.create(componentStyles(theme)),
-    [theme, componentStyles]
-  )
 
   useEffect(
     () => {
@@ -262,7 +256,6 @@ function SelectedEventList () {
   return (
     <ScrollView>
       <EventList
-        styles={styles}
         items={personalEvents}
       />
     </ScrollView>

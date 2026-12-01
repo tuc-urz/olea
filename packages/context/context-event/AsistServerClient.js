@@ -56,8 +56,9 @@ export default class AsistServerClient {
      * @returns {Array}
      */
     getByPersonalCode(personalCode) {
-        // If available implement query parameter with 'searchParams.set': personalEventsURL.searchParams.set('code', personalCode);
-        const personalEventsURL = `${this.getAllUrl()}?code=${personalCode}`;
+        // Persönlichen Code als Parameter "code" an die Adresse aller Veranstaltungen anhängen, damit der Server nur die persönlichen Veranstaltungen liefert
+        const personalEventsURL = this.getAllUrl();
+        personalEventsURL.searchParams.set('code', personalCode);
 
         console.debug(`Get personal events: ${personalEventsURL}`)
 
