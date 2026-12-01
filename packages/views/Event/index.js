@@ -244,13 +244,7 @@ function EventTimeslotList () {
 }
 
 function SelectedEventList () {
-  const theme = useTheme()
   const [personalEvents, refreshPersonalEvents] = usePersonalEvents()
-
-  const styles = useMemo(
-    () => StyleSheet.create(componentStyles(theme)),
-    [theme, componentStyles]
-  )
 
   useEffect(
     () => {
