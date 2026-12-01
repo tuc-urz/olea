@@ -383,6 +383,10 @@
       "title": "Unable to Open Link",
       "message": "The link to the event location could not be opened.\n\nLink: {{link}}",
       "okButton": "OK"
+    },
+    "allEvents": {
+      "empty": "There are currently no events available",
+      "loading": "Loading events"
     }
   },
   "warning": {

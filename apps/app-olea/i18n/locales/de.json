@@ -387,6 +387,10 @@
       "title": "Link kann nicht geöffnet werden",
       "message": "Der Link zum Veranstaltungsort konnte nicht geöffnet werden.\n\nLink: {{link}}",
       "okButton": "OK"
+    },
+    "allEvents": {
+      "empty": "Es werden gerade keine Veranstaltungen angeboten",
+      "loading": "Veranstaltungen werden geladen"
     }
   },
   "warning": {
