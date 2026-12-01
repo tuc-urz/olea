@@ -95,7 +95,7 @@ function generateTimeslots (allEvents, start, end, length) {
  * @param {Object} props - Component props.
  * @param {Object[]} [props.items=[]] - Events to display in their existing order.
  */
-function EventList ({ items: events = [], styles }) {
+function EventList ({ items: events = [] }) {
   const { t } = useTranslation()
 
   return (
@@ -262,7 +262,6 @@ function SelectedEventList () {
   return (
     <ScrollView>
       <EventList
-        styles={styles}
         items={personalEvents}
       />
     </ScrollView>
