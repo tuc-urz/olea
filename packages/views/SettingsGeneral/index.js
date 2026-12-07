@@ -192,18 +192,18 @@ class GeneralSettingsView extends React.Component {
 
   _renderAccentColor = () => {
     const { theme, settings, t } = this.props
-    const { accentColorOptions} = theme
+    const { accentColorOptions } = theme
     const { highContrast } = settings.settingsAccessibility
     const { accentColor, language } = settings.settingsGeneral
     const isGerman = language === 'de'
 
     const title = highContrast
       ? t('settings:common.accentColorLabel', {
-      defaultValue: isGerman ? 'Akzentfarbe' : 'Accent color'
-    })
+        defaultValue: isGerman ? 'Akzentfarbe' : 'Accent color'
+      })
       : t('settings:common.accentColor', {
-      defaultValue: isGerman ? 'Akzentfarbe wählen' : 'Choose accent color'
-    })
+        defaultValue: isGerman ? 'Akzentfarbe wählen' : 'Choose accent color'
+      })
     const defaultOption = accentColorOptions[0]
     const selectedOption = accentColorOptions.find(option => option.value === accentColor) ?? defaultOption
     const displayedOption = highContrast ? defaultOption : selectedOption
