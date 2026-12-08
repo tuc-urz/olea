@@ -46,8 +46,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'yarn'
+          node-version: "20"
+          cache: "yarn"
 
       - name: Install dependencies (license metadata)
         run: yarn install --frozen-lockfile --ignore-scripts --ignore-platform --non-interactive
@@ -72,8 +72,10 @@ jobs:
           scan-ref: .
           format: cyclonedx
           output: sbom.cdx.json
-          skip-dirs: 'apps/*/node_modules,packages/**/node_modules'
-          skip-files: '**/node_modules/**/Podfile.lock,**/node_modules/**/Gemfile.lock,**/node_modules/**/packages.config,**/node_modules/**/packages.lock.json,**/node_modules/**/Package.resolved,**/node_modules/**/pom.xml,**/node_modules/**/gradle.lockfile,**/node_modules/**/*.gradle.lockfile,**/node_modules/**/Cargo.lock,**/node_modules/**/go.mod,**/node_modules/**/requirements.txt,**/node_modules/**/Pipfile.lock,**/node_modules/**/poetry.lock,**/node_modules/**/composer.lock,**/node_modules/**/pubspec.lock'
+          skip-dirs: "apps/*/node_modules,packages/**/node_modules"
+          # single token on purpose: Trivy wants no spaces
+          # yamllint disable-line rule:line-length
+          skip-files: "**/node_modules/**/Podfile.lock,**/node_modules/**/Gemfile.lock,**/node_modules/**/packages.config,**/node_modules/**/packages.lock.json,**/node_modules/**/Package.resolved,**/node_modules/**/pom.xml,**/node_modules/**/gradle.lockfile,**/node_modules/**/*.gradle.lockfile,**/node_modules/**/Cargo.lock,**/node_modules/**/go.mod,**/node_modules/**/requirements.txt,**/node_modules/**/Pipfile.lock,**/node_modules/**/poetry.lock,**/node_modules/**/composer.lock,**/node_modules/**/pubspec.lock"
 
       # Guard against a silent regression: a license-less SBOM looks exactly
       # like a clean one in Dependency-Track. Warns, does not fail the run.
