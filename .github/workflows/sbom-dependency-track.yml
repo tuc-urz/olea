@@ -35,10 +35,36 @@ jobs:
         id: ver
         run: echo "version=$(jq -r '.expo.version' apps/app-olea/app.json)" >> "$GITHUB_OUTPUT"
 
+      # Trivy takes package versions from yarn.lock, but license data only from
+      # node_modules/*/package.json. Without an install every registry
+      # dependency ends up without a license and Dependency-Track has nothing
+      # to evaluate license policies against. --ignore-scripts: only the
+      # package manifests are needed, no lifecycle scripts have to run.
+      # --ignore-platform: also install the os/cpu-specific optional packages
+      # (lightningcss-darwin-*, ...) — they are in yarn.lock and thus in the
+      # SBOM, and would otherwise arrive without a license.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "yarn"
+
+      - name: Install dependencies (license metadata)
+        run: yarn install --frozen-lockfile --ignore-scripts --ignore-platform --non-interactive
+
       # `--format cyclonedx` disables vuln scanning and enables --list-all-pkgs
       # automatically, so this produces a pure SBOM of the yarn.lock dependency
       # tree across all workspaces. The pinned version controls the emitted
       # CycloneDX spec version (must stay <= 1.6 for Dependency-Track v5).
+      # skip-files: some npm packages ship lockfiles of their own example /
+      # Windows / Apple sub-projects (packages.config, Package.resolved, ...).
+      # With node_modules present Trivy would add those as extra components;
+      # this keeps the SBOM to the yarn.lock tree. Comma-separated, no spaces.
+      # skip-dirs: Trivy 0.70 treats every package.json below a workspace dir
+      # (apps/*, packages/) as a workspace package, including non-hoisted
+      # node_modules there. That yields nameless components and duplicate
+      # dependsOn entries, which Dependency-Track rejects (HTTP 400). Licenses
+      # are read from the root node_modules only, so nothing is lost here.
       - name: Generate CycloneDX SBOM (Trivy fs)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -46,6 +72,29 @@ jobs:
           scan-ref: .
           format: cyclonedx
           output: sbom.cdx.json
+          skip-dirs: "apps/*/node_modules,packages/**/node_modules"
+          # single token on purpose: Trivy wants no spaces
+          # yamllint disable-line rule:line-length
+          skip-files: "**/node_modules/**/Podfile.lock,**/node_modules/**/Gemfile.lock,**/node_modules/**/packages.config,**/node_modules/**/packages.lock.json,**/node_modules/**/Package.resolved,**/node_modules/**/pom.xml,**/node_modules/**/gradle.lockfile,**/node_modules/**/*.gradle.lockfile,**/node_modules/**/Cargo.lock,**/node_modules/**/go.mod,**/node_modules/**/requirements.txt,**/node_modules/**/Pipfile.lock,**/node_modules/**/poetry.lock,**/node_modules/**/composer.lock,**/node_modules/**/pubspec.lock"
+
+      # Guard against a silent regression: a license-less SBOM looks exactly
+      # like a clean one in Dependency-Track. Warns, does not fail the run.
+      # Duplicate dependsOn entries / nameless components fail the run: DT
+      # would reject the SBOM anyway, but only visibly inside the cluster.
+      - name: Check SBOM license coverage
+        run: |
+          total=$(jq '[.components[]? | select((.purl // "") | startswith("pkg:npm/"))] | length' sbom.cdx.json)
+          lic=$(jq '[.components[]? | select((.purl // "") | startswith("pkg:npm/")) | select((.licenses // []) | length > 0)] | length' sbom.cdx.json)
+          echo "SBOM: ${total} npm components, ${lic} with license"
+          if [ "$total" -eq 0 ] || [ $((lic * 100 / total)) -lt 90 ]; then
+            echo "::warning title=SBOM license coverage::only ${lic} of ${total} npm components carry a license - check the yarn install step"
+          fi
+          dups=$(jq '[.dependencies[]? | select(((.dependsOn // []) | length) != ((.dependsOn // []) | unique | length))] | length' sbom.cdx.json)
+          unnamed=$(jq '[.components[]? | select((.name // "") == "")] | length' sbom.cdx.json)
+          if [ "$dups" -gt 0 ] || [ "$unnamed" -gt 0 ]; then
+            echo "::error title=SBOM invalid::${dups} dependsOn lists with duplicates, ${unnamed} nameless components - Dependency-Track would reject this SBOM"
+            exit 1
+          fi
 
       - name: Archive SBOM
         uses: actions/upload-artifact@v4

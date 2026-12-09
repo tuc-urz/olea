@@ -114,7 +114,7 @@ class GeneralSettingsView extends React.Component {
 
   _getColorScheme = () => {
     const value = this.props.settings.settingsGeneral.colorScheme
-    return ['system', 'light', 'dark'].includes(value) ? value : 'light'
+    return ['system', 'light', 'dark'].includes(value) ? value : 'system'
   }
 
   _renderColorScheme = () => {
@@ -192,14 +192,18 @@ class GeneralSettingsView extends React.Component {
 
   _renderAccentColor = () => {
     const { theme, settings, t } = this.props
-    const { accentColorOptions} = theme
+    const { accentColorOptions } = theme
     const { highContrast } = settings.settingsAccessibility
     const { accentColor, language } = settings.settingsGeneral
     const isGerman = language === 'de'
 
-    const title = t('settings:common.accentColor', {
-      defaultValue: isGerman ? 'Akzentfarbe wählen' : 'Choose Accent color'
-    })
+    const title = highContrast
+      ? t('settings:common.accentColorLabel', {
+        defaultValue: isGerman ? 'Akzentfarbe' : 'Accent color'
+      })
+      : t('settings:common.accentColor', {
+        defaultValue: isGerman ? 'Akzentfarbe wählen' : 'Choose accent color'
+      })
     const defaultOption = accentColorOptions[0]
     const selectedOption = accentColorOptions.find(option => option.value === accentColor) ?? defaultOption
     const displayedOption = highContrast ? defaultOption : selectedOption
@@ -226,10 +230,11 @@ class GeneralSettingsView extends React.Component {
           description={highContrast
             ? t('settings:common.accentColorHighContrast', {
               defaultValue: isGerman
-                ? 'Bei hohem Kontrast wird Gelb verwendet.'
-                : 'Yellow is used in high contrast mode.'
+                ? 'Um eine Akzentfarbe zu wählen, deaktiviere „Hoher Kontrast“ unter „Barrierefreiheit“.'
+                : 'To choose an accent color, turn off “High contrast” under “Accessibility”.'
             })
             : getOptionLabel(selectedOption)}
+          descriptionNumberOfLines={highContrast ? 5 : 2}
           titleStyle={this.styles.listItemTitle}
           descriptionStyle={this.styles.listItemDescription}
           style={this.styles.accentColorItem}
