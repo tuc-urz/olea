@@ -39,6 +39,11 @@ import {
 
 import componentStyles from './styles';
 
+/**
+ * Programmseite des Tags der offenen Tür an der TU Chemnitz.
+ * Sie wird über den Link im Hinweistext geöffnet, solange noch keine Programm-ID hinterlegt ist.
+ */
+const TucDayProgramUrl = 'https://www.tu-chemnitz.de/tu/veranstaltungen/tuctag/programm.html';
 
 /**
  * Eingabe der Programm-ID für den Tag der offenen Tür.
@@ -92,7 +97,7 @@ export default function EventCodeInputComponent({ onClose, onPersonalEventsImpor
                                 ? t('eventCode:inputEventCode')
                                 : <Text style={styles.paragraphText} selectable={true} dataDetectorType={'link'}>
                                     {t('eventCode:notImportedYet')}
-                                    <Text style={styles.linkText} selectable={true} dataDetectorType={'link'} onPress={() => Linking.openURL('https://www.tu-chemnitz.de/tu/veranstaltungen/tuctag/alle-angebote.html')}>
+                                    <Text style={styles.linkText} selectable={true} dataDetectorType={'link'} onPress={() => Linking.openURL(TucDayProgramUrl)}>
                                         {t('eventCode:tucDayLinkText')}
                                     </Text>
                                 </Text>
