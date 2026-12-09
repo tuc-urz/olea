@@ -70,7 +70,7 @@ export default function MainMenuEntry ({ title, icon, iconSVG, iconSize, view, u
     >
       <View style={styles.textContainer} accessiblity accessibilityLabel={translatedTitle}>
         <View style={styles.iconContainer}>
-          <IconsOpenasist icon={icon} iconSVG={iconSVG} color={colors.icon} size={iconSize ?? 34} />
+          <IconsOpenasist icon={icon} iconSVG={iconSVG} color={colors.icon} size={iconSize ?? theme.mainMenu?.iconSize} />
         </View>
         <Text style={styles.titleText}>{translatedTitle}</Text>
       </View>
