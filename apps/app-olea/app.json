@@ -83,7 +83,7 @@
             "enableMinifyInReleaseBuilds": false
           },
           "ios": {
-            "useFrameworks": "static",
+            "useFrameworks": "dynamic",
             "deploymentTarget": "16.4",
             "cocoapodsVersion": "1.15.2",
             "privacyManifestAggregationEnabled": false
