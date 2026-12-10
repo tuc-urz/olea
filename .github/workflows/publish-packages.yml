@@ -5,27 +5,27 @@ on:
     branches:
       - main
     paths:
-      - 'packages/**'
+      - "packages/**"
 
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Run in dry-run mode (no actual publish)'
+        description: "Run in dry-run mode (no actual publish)"
         required: false
-        default: 'false'
+        default: false
         type: boolean
       force_publish:
-        description: 'Force publish all packages (ignore version check)'
+        description: "Force publish all packages (ignore version check)"
         required: false
-        default: 'false'
+        default: false
         type: boolean
 
 permissions:
   contents: read
-  id-token: write  # Required for npm OIDC trusted publishing
+  id-token: write # Required for npm OIDC trusted publishing
 
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: "22"
 
 jobs:
   detect-changes:
@@ -44,7 +44,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          registry-url: 'https://registry.npmjs.org'
+          registry-url: "https://registry.npmjs.org"
 
       - name: Detect changed packages
         id: detect
@@ -78,14 +78,14 @@ jobs:
 
           # Convert array to JSON
           if [ ${#CHANGED_PACKAGES[@]} -eq 0 ]; then
-            echo "changed_packages=[]" >> $GITHUB_OUTPUT
-            echo "has_changes=false" >> $GITHUB_OUTPUT
+            echo "changed_packages=[]" >> "$GITHUB_OUTPUT"
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
             echo "No packages need publishing"
           else
             # Use -c flag to output compact single-line JSON (required by GITHUB_OUTPUT)
             JSON_ARRAY=$(printf '%s\n' "${CHANGED_PACKAGES[@]}" | jq -R . | jq -sc .)
-            echo "changed_packages=$JSON_ARRAY" >> $GITHUB_OUTPUT
-            echo "has_changes=true" >> $GITHUB_OUTPUT
+            echo "changed_packages=$JSON_ARRAY" >> "$GITHUB_OUTPUT"
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
             echo "Packages to publish: ${CHANGED_PACKAGES[*]}"
           fi
 
@@ -104,8 +104,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          registry-url: 'https://registry.npmjs.org'
-          cache: 'yarn'
+          registry-url: "https://registry.npmjs.org"
+          cache: "yarn"
 
       - name: Upgrade npm for OIDC support
         run: |
@@ -143,8 +143,9 @@ jobs:
 
           publish_package() {
             local pkg_path=$1
-            local pkg_name=$(jq -r '.name' "$pkg_path/package.json")
-            local pkg_version=$(jq -r '.version' "$pkg_path/package.json")
+            local pkg_name pkg_version
+            pkg_name=$(jq -r '.name' "$pkg_path/package.json")
+            pkg_version=$(jq -r '.version' "$pkg_path/package.json")
 
             echo "📦 Publishing $pkg_name@$pkg_version..."
 
@@ -171,7 +172,7 @@ jobs:
             echo "Phase $phase"
             echo "=========================================="
 
-            while read pkg_path; do
+            while read -r pkg_path; do
               [ -z "$pkg_path" ] && continue
               pkg_phase=${PHASES[$pkg_path]}
               if [ "$pkg_phase" == "$phase" ]; then
@@ -186,15 +187,17 @@ jobs:
       - name: Summary
         if: always()
         run: |
-          echo "## Publish Summary" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          if [ "${{ inputs.dry_run }}" == "true" ]; then
-            echo "**Mode:** Dry Run" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "**Mode:** Live Publish" >> $GITHUB_STEP_SUMMARY
-          fi
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### Changed Packages" >> $GITHUB_STEP_SUMMARY
-          echo '```json' >> $GITHUB_STEP_SUMMARY
-          echo '${{ needs.detect-changes.outputs.changed_packages }}' >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
+          {
+            echo "## Publish Summary"
+            echo ""
+            if [ "${{ inputs.dry_run }}" == "true" ]; then
+              echo "**Mode:** Dry Run"
+            else
+              echo "**Mode:** Live Publish"
+            fi
+            echo ""
+            echo "### Changed Packages"
+            echo '```json'
+            echo '${{ needs.detect-changes.outputs.changed_packages }}'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
