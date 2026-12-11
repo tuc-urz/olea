@@ -2,42 +2,48 @@
 
 # OLEA (zuvor OpenASiST)
 
-Die Open-Source-Version der App ist derzeit in Arbeit. Alle notwendigen Informationen werden Schritt für Schritt hinzugefügt und in der Roadmap festgehalten.
+OLEA (Open Learning and Education Application) ist eine Open-Source-Basis für Hochschul-Apps auf Android und iOS. Je nach Konfiguration können Hochschulen damit zum Beispiel Nachrichten, Stundenpläne, Mensa-Speisepläne und Stellenangebote in ihrer App bereitstellen.
 
-## Roadmap
+Die Apps der HTWK Leipzig und der TU Chemnitz sind bestehende Hochschulvarianten. Ihr gemeinsames Repository liegt im [GitLab der TU Chemnitz](https://gitlab.hrz.tu-chemnitz.de/OpenASiST/openasist).
 
-- [ ] Projektbeschreibung hinzufügen
-- [ ] Beitragsrichtlinien hinzufügen
-- [ ] Verhaltenskodex hinzufügen
-- [ ] Projektstruktur erläutern
-- [ ] Build-Anweisungen hinzufügen
-- [ ] Server-Api-Dokumentation hinzufügen
+## Aufbau des Repositories
 
-## Mit ❤️ gemacht vom OLEA Team
-TU Chemnitz\
-HTWK Leipzig\
-BPS Bildungsportal Sachsen GmbH\
-codeculture
+|Pfad|Inhalt|
+|-|-|
+|[`apps/app-olea/`](apps/app-olea/)|OLEA-App mit ihrer Konfiguration und den Skripten für Entwicklung und Build|
+|[`packages/`](packages/)|Gemeinsame OLEA-Basis mit wiederverwendbaren Komponenten, Ansichten und Bibliotheken. Sie wird als `@olea-bps/base` eingebunden.|
 
-<!-- Wenn alle Logos der Mitwirkenden verfügbar sind, werden diese hier platziert:
-[Logo TU Chemnitz]
-[Logo HTWK Leipzig]
-[Logo BPS]
-[![codeculture](docs/cc-banner.png)](https://codeculture.de)
--->
+## Dokumentation
 
+* [OLEA lokal starten](docs/quickstart.md) führt vom Checkout bis zum Android-Emulator und beschreibt den iOS-Buildweg.
+* [Eine eigene Hochschul-App aufbauen](docs/hochschul-app.md) zeigt App-Konfiguration, Branding und eine REST-Datenquelle am News-Modul.
+* [Theming](docs/theming.md) erklärt Farbpaletten, gemeinsame Stile und die Anpassung einzelner Komponenten.
+* [REST-API und Datenquellen](docs/rest-api.md) erklärt, wie du eine Datenquelle in OLEA konfigurierst, und verweist am Beispiel von News und Mensa auf die OpenAPI-Spezifikation des HTWK-Kollektors.
+* [Lokale Paketentwicklung](LOCAL-PACKAGE_DEVELOPMENT.md) zeigt, wie Änderungen an der OLEA-Basis direkt in der OLEA-App getestet werden.
+* [Mitwirken](#mitwirken) erklärt den Weg vom Issue zum Pull Request.
+
+Die offenen Dokumentationsaufgaben stehen in [#195](https://github.com/tuc-urz/olea/issues/195).
 
 ## Mitwirken
 
-Jeder ist herzlichst eingeladen an der Entwicklung der OLEA (Open Learning and Education Application) mitzuwirken.
-Es werden Personen aus allen Bereichen gesucht, so dass das OLEA-Team alle Beiträge mit Freuden annimmt.
-Hast du eine kreative Idee, die noch nicht in der OLEA umgesetzt ist?
-Dir ist ein Fehler oder eine Absturzursache aufgefallen?
-Dann erstelle einen Issue, damit die Community über deinen Vorschlag oder Fehlerbericht diskutieren kann.
-Ist in deinem Eifer bereits Code entstanden und du möchtest deine Arbeit in das Projekt mit einfließen lassen?
-Stelle uns deinen Beitrag als Feature-Branch und/oder Merge-Request zur Verfügung.
+Du kannst Fehler melden, Funktionen vorschlagen oder Code zur gemeinsamen OLEA-Basis beitragen. Zum lokalen Testen steht die öffentliche OLEA-App
+zur Verfügung. Eine eigene Hochschul-App ist dafür nicht erforderlich.
+
+1. Für jeden Pull Request muss es ein zugehöriges GitHub-Issue geben. Nutze ein bestehendes Issue oder lege bei Bedarf eines an. Größere
+   Features besprichst du am besten vorab im Issue mit dem Projektteam.
+2. Erstelle einen Arbeitsbranch auf Basis von `develop`. Wenn du keine Schreibrechte im OLEA-Repository hast, arbeite in einem persönlichen Fork.
+3. Teste deine Änderung in der öffentlichen OLEA-App.
+   [Zum Schnellstart](docs/quickstart.md)
+4. Öffne einen Pull Request gegen `tuc-urz/olea:develop`. Verlinke das zugehörige Issue und beschreibe kurz, was du geändert und geprüft hast.
+
+## OLEA-Team
+
+* TU Chemnitz
+* HTWK Leipzig
+* BPS Bildungsportal Sachsen GmbH
+* codeculture
 
 ## Lizenz
 
-Dieses Projekt verwendet die Apache-Lizenz Version 2.0. Lesen Sie die [LICENSE](LICENSE) für weitere Informationen.
+OLEA steht unter der [Apache-Lizenz 2.0](LICENSE). Eigenständige Weiterentwicklungen, etwa in einem Fork, sind im Rahmen dieser Lizenz möglich.
 
