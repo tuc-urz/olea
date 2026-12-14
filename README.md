@@ -15,7 +15,7 @@ Die Apps der HTWK Leipzig und der TU Chemnitz sind bestehende Hochschulvarianten
 
 ## Dokumentation
 
-* [OLEA lokal starten](docs/quickstart.md) führt vom Checkout bis zum Android-Emulator und beschreibt den iOS-Buildweg.
+* [OLEA lokal starten](docs/quickstart.md) führt vom Checkout bis zum Start im Android-Emulator.
 * [Eine eigene Hochschul-App aufbauen](docs/hochschul-app.md) zeigt App-Konfiguration, Branding und eine REST-Datenquelle am News-Modul.
 * [Theming](docs/theming.md) erklärt Farbpaletten, gemeinsame Stile und die Anpassung einzelner Komponenten.
 * [REST-API und Datenquellen](docs/rest-api.md) erklärt, wie du eine Datenquelle in OLEA konfigurierst, und verweist am Beispiel von News und Mensa auf die OpenAPI-Spezifikation des HTWK-Kollektors.
