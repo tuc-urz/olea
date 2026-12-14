@@ -1,6 +1,6 @@
 {
   "name": "@olea-bps/base",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "OLEA base library",
   "main": "index.js",
   "repository": {
@@ -36,8 +36,8 @@
     "@novu/client": "^2.6.6",
     "@react-native-async-storage/async-storage": "~2.2.0",
     "@react-native-community/netinfo": "12.0.1",
-    "@react-native-firebase/app": "^24.1.1",
-    "@react-native-firebase/messaging": "^24.1.1",
+    "@react-native-firebase/app": "^27.2.0",
+    "@react-native-firebase/messaging": "^27.2.0",
     "@react-navigation/drawer": "^7.14.3",
     "@react-navigation/native": "^7.5.0",
     "expo-application": "~58.1.2",
