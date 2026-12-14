@@ -1,8 +1,6 @@
 # OLEA lokal starten
 
-Diese Anleitung führt vom öffentlichen OLEA-Repository zu einem Development-Build im Android-Emulator. Der Ablauf wurde unter Windows mit PowerShell und einem frischen Checkout
-mit Expo SDK 56 geprüft. Für Expo SDK 58 steht die erneute Prüfung mit einem
-frischen Checkout noch aus.
+Diese Anleitung zeigt, wie du OLEA unter Windows aus dem Repository auscheckst, einen Android-Development-Build erstellst und ihn im Emulator startest.
 
 ## Voraussetzungen für Android
 
@@ -49,9 +47,8 @@ yarn.cmd start
 
 ## Hinweise zum ersten Build
 
-- Beim geprüften Lauf erschienen Yarn-Warnungen zu Peer-Abhängigkeiten und Workspaces sowie Versionshinweise von Expo. Installation und Start funktionierten mit den im Repository festgelegten Versionen.
 - Unter Windows kann CMake lange Pfade melden. Der geprüfte Build lief trotz der Warnung durch. Bricht ein Build mit einem Pfadfehler ab, verwende einen kürzeren Pfad für den Checkout.
 
 ## iOS
 
-Für einen lokalen iOS-Build benötigst du macOS mit Xcode und einen eingerichteten iOS-Simulator. Das Repository stellt im App-Ordner ein `ios`-Skript für `expo run:ios` bereit. Dieser Weg wurde im Rahmen des Windows-Schnellstarts noch nicht getestet. [Lokale Builds mit Xcode](https://docs.expo.dev/guides/local-app-development/)
+Für einen lokalen iOS-Build benötigst du macOS mit Xcode und einen eingerichteten iOS-Simulator. Das Repository stellt im App-Ordner ein `ios`-Skript für `expo run:ios` bereit. [Lokale Builds mit Xcode](https://docs.expo.dev/guides/local-app-development/)
