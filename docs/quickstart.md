@@ -4,10 +4,12 @@ Diese Anleitung zeigt, wie du OLEA unter Windows aus dem Repository auscheckst, 
 
 ## Voraussetzungen für Android
 
-- Git, Node.js und Yarn Classic 1.22.22
-- Java JDK, Android Studio, Android SDK Platform-Tools und einen eingerichteten Android-Emulator
-- Android SDK passend zur Expo-Version des Checkouts. Für Expo SDK 58 wird
-  zum Kompilieren Android SDK Platform 37 benötigt.
+- Git, Node.js und Yarn Classic. Die vom Repository vorgesehene Yarn-Version
+  steht in der [`package.json`](../package.json) unter `packageManager`.
+- Java JDK, Android Studio, Android SDK Platform-Tools und ein
+  eingerichteter Android-Emulator.
+- Richte das Android SDK passend zur Expo-SDK-Version deines Checkouts ein. Diese findest du in der
+  [`package.json` der OLEA-App](../apps/app-olea/package.json).
   [Expo-SDK-Anforderungen](https://docs.expo.dev/versions/latest/#support-for-android-and-ios-versions)
 
 Die Einrichtung von Java, SDK und Emulator beschreibt die [Android-Studio-Anleitung von Expo](https://docs.expo.dev/workflow/android-studio-emulator/).
