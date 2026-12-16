@@ -22,6 +22,7 @@ import {
 } from 'react'
 
 import {
+  AppState,
   View,
   ActivityIndicator,
   SafeAreaView,
@@ -280,10 +281,15 @@ export default function CanteensView (props) {
 
   const styles = useMemo(() => StyleSheet.create(componentStyles(theme)), [theme])
 
-  const disabledWeekdays = theme?.appSettings?.modules?.canteen?.disabledWeekdays ?? []
-  const weeksToRender = theme?.appSettings?.modules?.canteen?.weeksToRender ?? 1
-  const daysToRender = Duration.fromDurationLike({ week: weeksToRender }).as('days')
-  const now = DateTime.now()
+  const canteenSettings = theme?.appSettings?.modules?.canteen
+  const disabledWeekdays = canteenSettings?.disabledWeekdays ?? []
+  const weeksToRender = canteenSettings?.weeksToRender ?? 1
+  const showNextWeekFromWeekday = canteenSettings?.showNextWeekFromWeekday
+  const [now, setNow] = useState(() => DateTime.now())
+  const isBeforeNextWeekRelease = showNextWeekFromWeekday != null &&
+    now.weekday < showNextWeekFromWeekday
+  const visibleWeeks = isBeforeNextWeekRelease ? 1 : weeksToRender
+  const daysToRender = Duration.fromDurationLike({ week: visibleWeeks }).as('days')
   const begin = now.startOf('week')
   const daysTabViewRoutes = generateDayRoutes(begin, daysToRender, language, disabledWeekdays)
 
@@ -299,25 +305,86 @@ export default function CanteensView (props) {
   // Ein null-Wert, heißt dass alle Mensa-Akkordion-Elemente geschlossen sind.
   const [activeCanteen, setActiveCanteen] = useState(null)
 
-  const [index, setIndex] = useState(initialDayTabIndex)
+  const [selectedDate, setSelectedDate] = useState(
+    () => daysTabViewRoutes[initialDayTabIndex]?.key
+  )
 
   useEffect(() => {
-    const unsubscribeFocusListener = navigation.addListener('focus', () => {
+    /**
+     * Refreshes the calendar date and applies navigation parameters
+     * when the canteen screen receives focus.
+     */
+    function handleFocus () {
+      refreshCalendarDate()
       _setActiveCanteenFromRoute()
       _setTabViewIndexFromRoute()
-    })
-
-    // Cleanup function
-    return () => {
-      unsubscribeFocusListener()
     }
-  }, [route.params?.canteenId])
+
+    const unsubscribeFocusListener = navigation.addListener('focus', handleFocus)
+
+    return () => unsubscribeFocusListener()
+  }, [navigation, route.params?.canteenId, route.params?.menuDate])
 
   // Generieren der Tagestabs
   const routes = useMemo(
     () => generateDayRoutes(begin, daysToRender, language, disabledWeekdays),
     [begin.toISODate(), daysToRender, language, disabledWeekdays]
   )
+
+  // Use today or the next available day when the selection is empty or outside the visible range.
+  const selectedDayIndex = routes.findIndex(dayRoute => dayRoute.key === selectedDate)
+  const index = selectedDayIndex >= 0 ? selectedDayIndex : initialDayTabIndex
+
+  /**
+   * Selects a day by its index in the current calendar routes.
+   *
+   * @param {number} nextIndex Index of the selected day.
+   */
+  function setIndex (nextIndex) {
+    const nextRoute = routes[nextIndex]
+
+    if (nextRoute) {
+      setSelectedDate(nextRoute.key)
+    }
+  }
+
+  const calendarDateRef = useRef(now.toISODate())
+
+  /**
+   * Refreshes the calendar and resets the day selection after a date change.
+   */
+  function refreshCalendarDate () {
+    const currentDateTime = DateTime.now()
+    const currentDate = currentDateTime.toISODate()
+
+    if (calendarDateRef.current !== currentDate) {
+      // An empty selection uses today's or the next available day's tab.
+      setSelectedDate(null)
+      calendarDateRef.current = currentDate
+    }
+
+    setNow(currentDateTime)
+  }
+
+  useEffect(() => {
+    /**
+     * Refreshes the calendar date when the app becomes active.
+     *
+     * @param {string} nextAppState New application state.
+     */
+    function handleAppStateChange (nextAppState) {
+      if (nextAppState === 'active') {
+        refreshCalendarDate()
+      }
+    }
+
+    const subscription = AppState.addEventListener(
+      'change',
+      handleAppStateChange
+    )
+
+    return () => subscription.remove()
+  }, [])
 
   /*
      When a user presses a component meal item in dashboard she is taken to the Canteen Tab View.
@@ -339,14 +406,17 @@ export default function CanteensView (props) {
     }
   }
 
-  const _setTabViewIndexFromRoute = () => {
+  /**
+   * Selects the date supplied by navigation.
+   * The calendar falls back to an available day if the date is outside its range.
+   */
+  function _setTabViewIndexFromRoute () {
     const menuDate = route.params?.menuDate
 
-    if (!menuDate) return
-
-    const menuDateIndex = routes.findIndex((route) => route.date.toISODate() === menuDate)
-    setIndex(menuDateIndex)
-    navigation.dispatch(CommonActions.setParams({ menuDate: undefined }))
+    if (menuDate) {
+      setSelectedDate(menuDate)
+      navigation.dispatch(CommonActions.setParams({ menuDate: undefined }))
+    }
   }
 
   const _renderTabBar = (props) => {
@@ -383,6 +453,7 @@ export default function CanteensView (props) {
       <AppbarComponent title={t('canteen:title')} {...props} />
       <View style={themeStyles.container}>
         <TabView
+          key={`${begin.toISODate()}-${visibleWeeks}`}
           style={style}
           navigationState={{
             index,
