@@ -5,12 +5,12 @@ export default function(theme) {
         },
         titleStyle: {
             fontSize: theme.fontSizes.xxl,
-            lineHeight: theme.lineHeights.l,
+            lineHeight: theme.lineHeights.xxl,
             ...theme.fonts.medium
         },
         titleBigFont: {
             fontSize: theme.fontSizes.xl,
-            lineHeight: theme.lineHeights.l,
+            lineHeight: theme.lineHeights.xl,
             ...theme.fonts.medium
         },
         subtitle: {
