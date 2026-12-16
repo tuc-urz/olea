@@ -132,7 +132,7 @@ export default {
     canteen: {
       api: defaultApiConfig,
       disabledWeekdays: [6, 7],
-      weeksToRender: 2,
+      weeksToRender: 2
     },
     search: {
       /**
