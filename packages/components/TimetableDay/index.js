@@ -225,6 +225,7 @@ function CalendarDay ({
           dateNumberStyle={{ color: theme.colors.text }}
           highlightDateNameStyle={{ color: theme.colors.text }}
           highlightDateNumberStyle={{ color: theme.colors.text }}
+          dayComponentHeight={50}
           locale={{
             name: language,
             config: moment.localeData(language)
