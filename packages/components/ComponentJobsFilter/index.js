@@ -16,12 +16,15 @@ import React from 'react'
 import { FlatList, SafeAreaView, StyleSheet, View } from 'react-native'
 import { connect } from 'react-redux'
 import { withTranslation } from 'react-i18next'
-import { Appbar, withTheme } from 'react-native-paper'
-import { CheckBox } from 'react-native-elements'
+import {
+  Appbar,
+  withTheme
+} from 'react-native-paper'
 
 import merge from 'lodash/merge'
 import componentStyles from './styles'
 import AppbarComponent from '../AppBar'
+import { CheckboxItem } from '../SelectionControls'
 import IconsOpenasist from '../../libraries/icons-openasist'
 
 /**
@@ -87,13 +90,11 @@ class JobFilterComponent extends React.Component {
   }
 
   handleChange = (index) => {
-    this.setState(prevState => {
+    this.setState((prevState) => {
       const checked = [...prevState.checked]
-      const selectedIds = this.addOrRemSelectedIds(
-        prevState.data,
-        index,
-        [...prevState.selectedIds]
-      )
+      const selectedIds = this.addOrRemSelectedIds(prevState.data, index, [
+        ...prevState.selectedIds
+      ])
 
       checked[index] = !checked[index]
 
@@ -118,32 +119,32 @@ class JobFilterComponent extends React.Component {
   }
 
   _renderListView = () => {
-    const { colors } = this.props.theme
     const { data, checked } = this.state
 
     return (
       <FlatList
         data={data}
         extraData={this.state}
-        renderItem={({ item, index }) =>
-          <CheckBox
-            checked={checked[index]}
-            title={item.name}
-            textStyle={this.styles.title}
+        renderItem={({ item, index }) => (
+          <CheckboxItem
+            status={checked[index] ? 'checked' : 'unchecked'}
+            label={item.name}
+            position='leading'
+            labelStyle={this.styles.title}
+            style={this.styles.checkboxContainer}
             onPress={() => this.handleChange(index)}
-            checkedColor={colors.checkboxChecked}
-            uncheckedColor={colors.checkboxUnchecked}
-          />}
+          />
+        )}
         keyExtractor={this._keyExtractor}
       />
     )
   }
 
   /**
-     * Tab for services
-     * @returns {*}
-     * @constructor
-     */
+   * Tab for services
+   * @returns {*}
+   * @constructor
+   */
 
   render () {
     // ------------------------------------------------------------------------
@@ -164,23 +165,23 @@ class JobFilterComponent extends React.Component {
             title='Filter'
             leftAction={
               <Appbar.Action
-                icon={props => <IconsOpenasist {...props} icon='back' color={colors.primaryText} />}
+                icon={(props) => (
+                  <IconsOpenasist {...props} icon='back' color={colors.appbarIconColor ?? colors.primaryText} />
+                )}
                 onPress={() => {
                   this.goBack()
                 }}
               />
-                       }
+            }
           />
         </View>
-        <View style={themeStyles.container}>
-          {this._renderListView()}
-        </View>
+        <View style={themeStyles.container}>{this._renderListView()}</View>
       </SafeAreaView>
     )
   }
 }
 
-const mapStateToProps = state => {
+const mapStateToProps = (state) => {
   return {
     pluginComponent: state.pluginReducer.jobFilter.component,
     pluginStyles: state.pluginReducer.jobFilter.styles

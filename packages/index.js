@@ -11,6 +11,7 @@ export { default as CourseDetail } from './components/CourseDetail';
 export { default as CourseDetailDialog } from './components/CourseDetailDialog';
 export { default as CourseInfo } from './components/CourseInfo';
 export { default as DevelopmentDialog } from './components/DevelopmentDialog';
+export { default as EventCard } from './components/EventCard';
 export { default as EventCodeInput } from './components/EventCodeInput';
 export { default as FlexMenuEntry } from './components/FlexMenuEntry';
 export { default as MainMenuEntry } from './components/MainMenuEntry';
@@ -32,10 +33,14 @@ export { default as SettingsDialog } from './components/SettingsDialog';
 export { default as SettingsDialogRadio } from './components/SettingsDialogRadio';
 export { default as SettingsDialogSelect } from './components/SettingsDialogSelect';
 export { default as SettingSection } from './components/SettingSection';
+export {
+  CheckboxControl,
+  CheckboxItem,
+  RadioButtonItem
+} from './components/SelectionControls'
 export { default as TabBarIcon } from './components/TabBarIcon';
 export { default as TimetableCodeInput } from './components/TimetableCodeInput';
 export { default as TimetableDay } from './components/TimetableDay';
-export { default as TimetableEvent } from './components/TimetableEvent';
 export { default as TimetableListComponent } from './components/TimetableList';
 export { default as TimetableMonth } from './components/TimetableMonth';
 export { default as TimetableWeek } from './components/TimetableWeek';

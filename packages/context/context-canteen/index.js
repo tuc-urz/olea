@@ -620,6 +620,29 @@ function useMenu (canteenId, menuDate) {
 }
 
 /**
+ * Checks the required and alternative labels of one dietary selection.
+ *
+ * @param {Object} meal Meal received from the API.
+ * @param {Object} selection Dietary selection configured in app settings.
+ * @param {string[]} [selection.filters] Labels that must all be present.
+ * @param {string[]} [selection.anyOf] Labels of which at least one must be present.
+ * @returns {boolean} Whether the meal matches the selection.
+ */
+function matchesMealSelection (meal, selection) {
+  const mealSelections = meal.selections ?? []
+  const requiredLabels = selection.filters ?? []
+  const alternativeLabels = selection.anyOf ?? []
+
+  const matchesRequiredLabels = requiredLabels.every(
+    label => mealSelections.includes(label)
+  )
+  const matchesAlternativeLabels = alternativeLabels.length === 0 ||
+    alternativeLabels.some(label => mealSelections.includes(label))
+
+  return matchesRequiredLabels && matchesAlternativeLabels
+}
+
+/**
  *
  *
  * @param {String} canteenId
@@ -632,7 +655,6 @@ function useFilteredMenu (canteenId, menuDate) {
 
   const {
     activeSelections,
-    activeSelectionFilters,
     activeMealtypes,
     activeMealtypeFilters
   } = useCanteenContext()
@@ -640,10 +662,10 @@ function useFilteredMenu (canteenId, menuDate) {
 
   let filteredMenu = menu
 
-  if (activeSelectionFilters) {
+  if (activeSelections?.length > 0) {
     filteredMenu = filteredMenu?.filter(
-      meal => activeSelectionFilters.every(
-        activeSelectionFilter => meal.selections.includes(activeSelectionFilter)
+      meal => activeSelections.every(
+        selection => matchesMealSelection(meal, selection)
       )
     )
   }

@@ -1,7 +1,20 @@
+/**
+ * Styles der Event-Ansicht (Tag der offenen Tür).
+ *
+ * Die Ansicht verwendet nur kontextspezifische Schlüssel, die Zuordnung zu den generischen Theme-Farben passiert hier.
+ * Da jedes App-Theme diese Farben für den hellen und dunklen Modus definiert, folgt die Ansicht ohne zusätzliche Logik der aktiven Darstellung.
+ *
+ * @param {Object} theme - Aktives react-native-paper-Theme der App
+ * @returns {Object} Style-Definitionen für `StyleSheet.create`
+ */
 export default function(theme) {
     return {
       activity: {
         padding: 20
+      },
+      // Farbe des Zurück- und des Import-Icons in der App-Bar
+      appbarIcon: {
+        color: theme.colors.appbarIconColor ?? theme.colors.primaryText
       },
       arrowIcon: {
         marginStart: 'auto',
@@ -32,6 +45,10 @@ export default function(theme) {
         fontSize: theme.fontSizes.s,
         paddingTop: theme.paddings.xsmall
       },
+      // Hinweistexte, wenn keine Veranstaltungen vorhanden sind oder noch geladen wird
+      emptyText: {
+        color: theme.colors.text
+      },
       header: {
         backgroundColor: theme.colors.background,
         padding: 10,
@@ -39,15 +56,31 @@ export default function(theme) {
         justifyContent: 'flex-start',
         alignItems: 'center',
       },
-      headerText: {
-        fontSize: theme.fontSizes.l,
-        ...theme.fonts.light,
-        marginTop: 10,
-        marginBottom: 10
-      },
       innerContainer: {
         padding: 40,
         marginTop: 200
+      },
+      // Farbe des Ladeindikators, während Veranstaltungen geladen werden
+      loadingIndicator: {
+        color: theme.colors.loadingIndicator
+      },
+      // Aufklappbare Zeitslots im Tab "Weitere Veranstaltungen":
+      // Pfeil, Hintergrund der Kopfzeile, Info-Icon und Titeltext
+      timeslotChevron: {
+        color: theme.colors.icon
+      },
+      timeslotHeader: {
+        backgroundColor: theme.colors.surface ?? theme.colors.background
+      },
+      timeslotIcon: {
+        color: theme.colors.icon
+      },
+      timeslotTitle: {
+        fontSize: theme.fontSizes.l,
+        ...theme.fonts.light,
+        marginTop: 10,
+        marginBottom: 10,
+        color: theme.colors.text
       },
       title:{
         fontSize: theme.fontSizes.xxl,
