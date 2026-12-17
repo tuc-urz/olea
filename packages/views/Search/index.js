@@ -43,30 +43,45 @@ import AppbarComponent from '../../components/AppBar'
 import SearchResultsComponent from '../../components/SearchResults'
 
 /**
- * Search View
+ * Displays a category-based search interface for the enabled search modules.
  *
- * Shows a search view with taps for every category.
+ * Search input and loading states are managed locally, while the submitted
+ * search term and results are stored in Redux. This allows results to remain
+ * available when switching categories or opening result details.
  *
- * Parameters:
- *  - none
+ * Categories not included in the initial search are loaded on demand.
+ * Temporary search data is cleared when the search screen is unmounted.
  *
- * Navigation-Parameters:
- *  - none
+ * @param {Object} props - Component properties.
+ * @param {Object} props.theme - Theme and application-specific search settings.
+ * @param {Function} props.t - Translation function.
+ * @param {string} props.searchTopic - Previously submitted search term from Redux.
+ * @returns {React.ReactElement} Search screen.
  */
-
 function SearchView (props) {
   const [searchTabIndex, setSearchTabIndex] = useState(0)
   const [hasConnection, setHasConnection] = useState(true)
+
+  // Tracks the initial search independently of subsequent category requests.
   const [inProgress, setInProgress] = useState(false)
+
+  // Keep the editable input separate from the submitted search term in Redux.
   const [searchString, setSearchString] = useState(props.searchTopic ? props.searchTopic : '')
+
   // Distinguish an untouched search from a completed search without results.
   const [hasSearched, setHasSearched] = useState(false)
-  // Track requested categories to avoid duplicate requests when switching tabs.
+
+  // Track requested categories across renders without triggering additional renders.
+  // This prevents duplicate API requests when switching between search tabs.
   const requestedCategoriesRef = useRef([])
+
+  // Track pending category requests separately to update their loading indicators.
   const [loadingCategories, setLoadingCategories] = useState([])
 
-  // Clear search results when the search screen is unmounted.
-  // Tab switches and opening detail modals should preserve the search state.
+  // Clear temporary search data on unmount rather than on every focus change.
+  // Switching tabs or opening result details should not discard the active search.
+  // Clearing the results also invalidates pending API responses, preventing
+  // outdated results from reappearing when the search screen is opened again.
   useEffect(() => {
     return () => {
       store.dispatch(onUpdateSearchTopic(''))
@@ -75,6 +90,9 @@ function SearchView (props) {
   }, [])
 
   const { theme, theme: { themeStyles, colors }, t } = props
+
+  // University-specific settings determine which search categories are available.
+  // Fall back to the default categories if no configuration is provided.
   const activeSearchCategories = props?.theme?.appSettings?.modules?.search?.activeCategories ?? SearchService.categories
 
   const searchTabRoutes = useMemo(
@@ -101,9 +119,12 @@ function SearchView (props) {
   )
 
   /**
-     * Resets the search input, loading states and stored results.
-     * Invalidates pending responses so cleared results cannot reappear.
-     */
+   * Clears the current search while preserving the selected category.
+   *
+   * Both local UI state and Redux search data must be cleared to keep
+   * the search input, category loading indicators and results consistent.
+   * Pending API responses are invalidated so they cannot restore cleared results.
+   */
   const _clearSearch = () => {
     setSearchString('')
     setInProgress(false)
@@ -124,10 +145,18 @@ function SearchView (props) {
   }
 
   /**
-     * Starts a search for the selected category or all enabled categories.
-     * Tracks requested categories so missing results can be loaded
-     * when the user switches tabs.
-     */
+   * Starts a new search using the currently selected category.
+   *
+   * The "all" tab requests every enabled category, while individual tabs
+   * initially request only their own category to avoid unnecessary API calls.
+   *
+   * The submitted search term is stored in Redux so that additional
+   * categories can be loaded later using the same term, even if the user
+   * has already edited the search input.
+   *
+   * Previously requested categories and loading states are reset because
+   * they belong to the preceding search.
+   */
   const _executeSearch = () => {
     const includedSearches = props.theme.appSettings.modules.search.activeCategories
     const searchService = new SearchService()
@@ -159,8 +188,15 @@ function SearchView (props) {
     }
   }
 
-  // Load categories skipped by the initial search when the user switches tabs.
-  // Preserve existing results while fetching the missing categories.
+  // Load missing categories on demand after the initial search has completed.
+  // The "all" tab requires results from every enabled category, while an
+  // individual tab only requires results from its own category.
+  //
+  // Use the submitted search term from Redux rather than the editable input
+  // to keep all category results associated with the same search.
+  //
+  // Previously loaded results are preserved, and categories already requested
+  // are excluded to avoid redundant API calls.
   useEffect(() => {
     if (!hasSearched || !props.searchTopic) {
       return
@@ -215,11 +251,17 @@ function SearchView (props) {
   ])
 
   /**
-     * Checks whether the requested route is waiting for search results.
-     *
-     * @param {{key: string}} route - Search tab route.
-     * @returns {boolean} Whether the route should display a loading indicator.
-     */
+   * Determines whether a search tab should display a loading indicator.
+   *
+   * During the initial search, all tabs display a loading indicator.
+   * Afterwards, a tab remains in a loading state while any required
+   * category is still pending or has not yet been requested.
+   *
+   * The "all" tab depends on every enabled search category.
+   *
+   * @param {{key: string}} route - Search tab route with its category key.
+   * @returns {boolean} Whether the tab is waiting for search results.
+   */
   const _isRouteLoading = (route) => {
     if (inProgress) {
       return true
@@ -236,12 +278,16 @@ function SearchView (props) {
   }
 
   /**
-     * Render the top bar for categories
-     *
-     * @param props
-     * @returns {*}
-     * @private
-     */
+   * Renders the category tabs, search input and optional room search examples.
+   *
+   * Placeholders depend on the selected category. University-specific room
+   * examples are displayed only before a room search has been started and
+   * while the search input is empty.
+   *
+   * @param {Object} props - Tab bar properties supplied by react-native-tab-view.
+   * @returns {React.ReactElement} Search controls.
+   * @private
+   */
   const _renderTabBar = (props) => {
     return (
       <View style={styles.tabBarContainer}>
