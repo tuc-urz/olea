@@ -123,6 +123,7 @@ function EventList ({ events, emptyText }) {
  */
 function AllEventList () {
   const [events, refreshEvents] = useEvents()
+  const { t } = useTranslation()
 
   useEffect(
     () => {
@@ -134,7 +135,7 @@ function AllEventList () {
   return (
     <EventList
       events={events}
-      emptyText='Es werden gerade keine Veranstalltungen angeboten'
+      emptyText={t('event:noEvents')}
     />
   )
 }
@@ -144,6 +145,7 @@ function AllEventList () {
  */
 function SelectedEventList () {
   const [personalEvents, refreshPersonalEvents] = usePersonalEvents()
+  const { t } = useTranslation()
 
   useEffect(
     () => {
@@ -155,6 +157,7 @@ function SelectedEventList () {
   return (
     <EventList
       events={personalEvents}
+      emptyText={t('event:noPersonalEvents')}
     />
   )
 }

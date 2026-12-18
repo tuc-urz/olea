@@ -379,6 +379,8 @@
     }
   },
   "event": {
+    "noEvents": "There are currently no events available.",
+    "noPersonalEvents": "You have not selected any events yet.",
     "locationLinkAlert": {
       "title": "Unable to Open Link",
       "message": "The link to the event location could not be opened.\n\nLink: {{link}}",
