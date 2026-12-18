@@ -64,6 +64,31 @@ export default function(theme) {
       loadingIndicator: {
         color: theme.colors.loadingIndicator
       },
+      // Suchleiste oberhalb der Tabs
+      searchBar: {
+        borderRadius: 0,
+        height: 50,
+        paddingHorizontal: theme.paddings.small,
+        shadowOpacity: 0.0,
+        elevation: 0,
+        backgroundColor: theme.colors.surface ?? theme.colors.background,
+        borderBottomColor: theme.colors.accent,
+        borderBottomWidth: 1
+      },
+      searchBarAccent: {
+        color: theme.colors.searchAccent ?? theme.colors.primary
+      },
+      searchBarIcon: {
+        color: theme.colors.icon
+      },
+      searchBarInput: {
+        fontSize: theme.fontSizes.l,
+        minHeight: 0,
+        color: theme.colors.text
+      },
+      searchBarPlaceholder: {
+        color: theme.colors.textLighter
+      },
       title:{
         fontSize: theme.fontSizes.xxl,
         color: theme.colors.jobsTitleColor

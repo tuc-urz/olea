@@ -22,6 +22,8 @@ import {
   ActivityIndicator,
   Dimensions,
   FlatList,
+  Keyboard,
+  Platform,
   SafeAreaView,
   StyleSheet,
   Text,
@@ -31,12 +33,12 @@ import {
 import { useTranslation } from 'react-i18next'
 import {
   Appbar,
+  Searchbar,
   useTheme
 } from 'react-native-paper'
 import {
   TabView,
-  TabBar,
-  SceneMap
+  TabBar
 } from 'react-native-tab-view'
 import { useNavigation } from '@react-navigation/native'
 
@@ -49,6 +51,65 @@ import EventCodeInputComponent from '../../components/EventCodeInput'
 import EventCardComponent from '../../components/EventCard';
 
 import componentStyles from './styles'
+
+/**
+ * Normalisiert einen Text für die Suche: Kleinschreibung und ohne diakritische Zeichen,
+ * damit z. B. "horsaal" auch "Hörsaal" und "cafe" auch "Café" findet.
+ * @param {*} value - Zu normalisierender Wert
+ * @returns {string} Normalisierter Text, leer für nicht vorhandene Werte
+ */
+function normalizeSearchText (value) {
+  // null/undefined als leeren Text behandeln, andere Werte in Text umwandeln
+  return String(value ?? '')
+    // Groß-/Kleinschreibung angleichen: "Hörsaal" -> "hörsaal"
+    .toLowerCase()
+    // Normalisieren des Suchstrings: Zeichen mit Akzent in Grundbuchstabe + Akzentzeichen zerlegen ("ö" -> "o" + Trema)
+    // N: Normalization – Unicode-Normalisierung, damit gleich aussehende Zeichen auch gleich gespeichert sind
+    // F: Form – eine der vier festgelegten Unicode-Normalformen (NFC, NFD, NFKC, NFKD)
+    // D: Decomposition – kanonische Zerlegung statt Zusammensetzung (C: Composition)
+    .normalize('NFD')
+    // abgetrennte Akzentzeichen (Unicode-Block "Combining Diacritical Marks") entfernen: "hörsaal" -> "horsaal"
+    .replace(/[\u0300-\u036f]/g, '')
+}
+
+/**
+ * Filtert Veranstaltungen anhand eines Suchbegriffs.
+ * Durchsucht werden Titel, Beschreibung, Ort und der übersetzte Veranstaltungstyp.
+ * Besteht der Suchbegriff aus mehreren Wörtern, muss jedes Wort vorkommen.
+ * @param {Object[]|null|undefined} events - Zu filternde Veranstaltungen
+ * @param {string} query - Suchbegriff
+ * @param {function} t - Übersetzungsfunktion für den Veranstaltungstyp
+ * @returns {Object[]|null|undefined} Gefilterte Veranstaltungen, unverändert wenn kein Suchbegriff gesetzt ist
+ */
+function filterEvents (events, query, t) {
+  // Suchbegriff normalisieren (Kleinschreibung, ohne Akzente) und in einzelne Suchwörter zerlegen
+  const terms = normalizeSearchText(query)
+    // an Leerraum (Leerzeichen, Tabs, Zeilenumbrüche) in Wörter trennen
+    .split(/\s+/)
+    // leere Einträge entfernen, z. B. durch führende, abschließende oder doppelte Leerzeichen
+    .filter(Boolean)
+
+  if (Array.isArray(events) && terms.length > 0) {
+    // Nur Veranstaltungen behalten, in denen jedes Suchwort vorkommt
+    return events.filter(event => {
+      const haystack = normalizeSearchText(
+        [
+          event?.title,
+          event?.description,
+          event?.location,
+          event?.type ? t(`event:type:${event.type}`) : null
+        ].join(' ')
+      )
+      // Treffer, wenn jedes Suchwort im Suchtext der Veranstaltung vorkommt
+      // every: true nur, wenn die Bedingung für alle Suchwörter gilt (UND-Verknüpfung)
+      // includes: true, wenn das Suchwort als Teilstring im Suchtext steht, z. B. "vor" in "vortrag"
+      return terms.every(term => haystack.includes(term))
+    })
+  } else {
+    // Ohne Veranstaltungsliste (wird noch geladen) oder ohne Suchbegriff unverändert zurückgeben
+    return events
+  }
+}
 
 /**
  * Liste von Veranstaltungskarten mit Lade- und Leerzustand.
@@ -96,6 +157,14 @@ function EventList ({ events, emptyText }) {
         data={events}
         keyExtractor={(event, index) => String(event?.id ?? index)}
         renderItem={renderEvent}
+        // Tipps auf Elemente der Liste wirken auch bei geöffneter Tastatur, z. B. auf den Link zum Veranstaltungsort
+        // handled: Die Tastatur bleibt offen, wenn ein antippbares Element den Tipp verarbeitet. Sonst schließt sie sich.
+        keyboardShouldPersistTaps='handled'
+        // Die Tastatur schließt sich, sobald die Liste mit dem Finger gezogen wird
+        // on-drag: Schließen beim Beginn der Ziehbewegung (unterstützt von iOS und Android)
+        keyboardDismissMode='on-drag'
+        // Zusätzliche Absicherung: Tastatur beim Beginn des Scrollens explizit schließen
+        onScrollBeginDrag={Keyboard.dismiss}
         ListEmptyComponent={
           emptyText
             ? (
@@ -119,9 +188,11 @@ function EventList ({ events, emptyText }) {
 }
 
 /**
- * Tab "Weitere Veranstaltungen": alle Veranstaltungen, nach Startzeit sortiert.
+ * Tab "Weitere Veranstaltungen": alle Veranstaltungen, nach Startzeit sortiert und nach dem Suchbegriff gefiltert.
+ * @param {Object} props - Eigenschaften der Komponente
+ * @param {string} props.query - Aktueller Suchbegriff
  */
-function AllEventList () {
+function AllEventList ({ query }) {
   const [events, refreshEvents] = useEvents()
   const { t } = useTranslation()
 
@@ -132,18 +203,29 @@ function AllEventList () {
     [refreshEvents]
   )
 
+  const filteredEvents = useMemo(
+    () => filterEvents(events, query, t),
+    [events, query, t]
+  )
+
   return (
     <EventList
-      events={events}
-      emptyText={t('event:noEvents')}
+      events={filteredEvents}
+      emptyText={
+        query?.trim()
+          ? t('event:search.noResults', { query: query.trim() })
+          : t('event:noEvents')
+      }
     />
   )
 }
 
 /**
- * Tab "Meine Veranstaltungen": persönliche Veranstaltungen.
+ * Tab "Meine Veranstaltungen": persönliche Veranstaltungen, nach dem Suchbegriff gefiltert.
+ * @param {Object} props - Eigenschaften der Komponente
+ * @param {string} props.query - Aktueller Suchbegriff
  */
-function SelectedEventList () {
+function SelectedEventList ({ query }) {
   const [personalEvents, refreshPersonalEvents] = usePersonalEvents()
   const { t } = useTranslation()
 
@@ -154,18 +236,22 @@ function SelectedEventList () {
     [refreshPersonalEvents]
   )
 
+  const filteredEvents = useMemo(
+    () => filterEvents(personalEvents, query, t),
+    [personalEvents, query, t]
+  )
+
   return (
     <EventList
-      events={personalEvents}
-      emptyText={t('event:noPersonalEvents')}
+      events={filteredEvents}
+      emptyText={
+        query?.trim()
+          ? t('event:search.noResults', { query: query.trim() })
+          : t('event:noPersonalEvents')
+      }
     />
   )
 }
-
-const TabViewScenes = SceneMap({
-  all_events: AllEventList,
-  personal_events: SelectedEventList
-})
 
 export default function EventsView (props) {
   const [personalEventsCode] = usePersonalEventsCode()
@@ -176,6 +262,7 @@ export default function EventsView (props) {
 
   const [showCodeInput, setShowCodeInput] = useState(!personalEventsCode)
   const [tabIndex, setTabIndex] = useState(0)
+  const [searchQuery, setSearchQuery] = useState('')
 
   const tabRoutes = useMemo(
     () =>
@@ -224,6 +311,21 @@ export default function EventsView (props) {
     [showCodeInput, setShowCodeInput, styles]
   )
 
+  // Rendert den Inhalt des jeweiligen Event-Tabs und reicht dabei den aktuellen Suchbegriff weiter
+  const renderEventTabScene = useCallback(
+    ({ route }) => {
+      switch (route.key) {
+        case 'personal_events':
+          return <SelectedEventList query={searchQuery} />
+        case 'all_events':
+          return <AllEventList query={searchQuery} />
+        default:
+          return null
+      }
+    },
+    [searchQuery]
+  )
+
   const closeCodeInput = useCallback(
     () => setShowCodeInput(false),
     [setShowCodeInput]
@@ -258,6 +360,27 @@ export default function EventsView (props) {
             )
           : (
             <View style={themeStyles.container}>
+              <Searchbar
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                onSubmitEditing={Keyboard.dismiss}
+                returnKeyType='search'
+                icon={props => <IconsOpenasist {...props} icon='search' color={styles.searchBarIcon.color} />}
+                style={styles.searchBar}
+                inputStyle={styles.searchBarInput}
+                placeholder={t('event:search.placeholder')}
+                placeholderTextColor={styles.searchBarPlaceholder.color}
+                clearAccessibilityLabel={t('accessibility:search:searchBarClearButton')}
+                // nur Android: Farbe des Cursors und der Auswahlmarker. Unter iOS gibt es diese Props nicht, sie werden ignoriert.
+                cursorColor={styles.searchBarAccent.color}
+                selectionHandleColor={styles.searchBarAccent.color}
+                // Plattformunterscheidung, weil selectionColor auf iOS und Android unterschiedlich wirkt:
+                // iOS: selectionColor färbt Cursor, Auswahlmarker und markierten Text gemeinsam, weil cursorColor und selectionHandleColor dort fehlen.
+                // Ergebnis unter iOS: Cursor und Auswahl erscheinen in der Akzentfarbe der Suche, so wie unter Android.
+                // Android: Cursor und Auswahlmarker kommen bereits aus den beiden Props oben, selectionColor färbt nur den Hintergrund des markierten Texts.
+                // Ergebnis unter Android: Markierter Text wird in der Primärfarbe des Themes hinterlegt, wie in der Suchansicht der App.
+                selectionColor={Platform.OS === 'ios' ? styles.searchBarAccent.color : theme.colors.primary}
+              />
               <TabView
                 index={tabIndex}
                 navigationState={{ index: tabIndex, routes: tabRoutes }}
@@ -273,7 +396,7 @@ export default function EventsView (props) {
                     indicatorStyle={themeStyles.tabIndicator}
                     tabStyle={{ paddingHorizontal: 20 }}
                   />}
-                renderScene={TabViewScenes}
+                renderScene={renderEventTabScene}
               />
             </View>
             )
