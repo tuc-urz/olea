@@ -228,11 +228,26 @@
   },
   "search": {
     "title": "Kontakte- und Raumsuche",
+    "placeholders": {
+    "all": "Personen oder Räume suchen",
+    "contacts": "Personen suchen",
+    "rooms": "Räume suchen",
+    "books": "Bücher suchen",
+    "news": "Nachrichten suchen"
+    },
+    "hints": {
+      "all": "Suche nach Personen oder Räumen.",
+      "contacts": "Gib einen Vor- oder Nachnamen ein.",
+      "rooms": "Gib eine Raumkennung oder einen Teil davon ein.",
+      "books": "Gib einen Buchtitel oder Suchbegriff ein.",
+      "news": "Gib einen Suchbegriff ein."
+    },
     "inProgress": "Dieser Vorgang dauert einen Moment. Bitte warten ...",
     "noResults": "Nichts gefunden!",
-    "noResultsTitle": "Ergebnisse nicht gefunden",
-    "noResultsSubtitle": "Wir können keinen Artikel finden, der mit Ihrer Sucheingabe übereinstimmt.",
-    "noInternetTitle": "Wir können keinen Artikel finden, der mit Ihrer Sucheingabe übereinstimmt.",
+    "noResultsTitle": "Keine Treffer gefunden",
+    "noResultsSubtitle": "Versuche einen anderen oder kürzeren Suchbegriff.",
+    "noInternetTitle": "Keine Internetverbindung",
+    "noInternetSubtitle": "Bitte überprüfe deine Internetverbindung und versuche es erneut.",
     "tabs": {
       "all": "Alle",
       "books": "Bücher",

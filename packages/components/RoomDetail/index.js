@@ -22,7 +22,8 @@ import {
   Share,
   TouchableOpacity,
   ActivityIndicator,
-  Alert
+  Alert,
+  Text
 } from 'react-native'
 import { connect } from 'react-redux'
 import { Appbar, Headline, List, withTheme } from 'react-native-paper'
@@ -182,26 +183,34 @@ class RoomDetailComponent extends React.Component {
 
     return (
       <View style={this.styles.containerInner}>
-        <Headline style={this.styles.titleHeadline}>{roomTitle}</Headline>
+        <Headline selectable style={this.styles.titleHeadline}>
+          {roomTitle}
+        </Headline>
         {(room?.building ?? null)
           ? (
             <>
               <List.Item
                 key='building'
                 title={t('room:building')}
-                description={room.building.name}
+                description={() => (
+                  <Text selectable style={[themeStyles.textLighter, { color: colors.text }]}>
+                    {room.building.name}
+                  </Text>
+                )}
                 descriptionStyle={[themeStyles.textLighter, { color: colors.text }]}
                 titleStyle={themeStyles.searchDetailTitle}
               />
               <List.Item
                 key='address'
                 title={t('room:address')}
-                description={
-                room.building.postaladdress +
-                ((room?.building?.postalcode ?? false)
-                  ? '\n' + room.building.postalcode + ' ' + theme.appSettings.defaultCity
-                  : '')
-              }
+                description={() => (
+                  <Text selectable style={[themeStyles.textLighter, { color: colors.text }]}>
+                    {room.building.postaladdress +
+                      ((room?.building?.postalcode ?? false)
+                        ? '\n' + room.building.postalcode + ' ' + theme.appSettings.defaultCity
+                        : '')}
+                  </Text>
+                )}
                 descriptionStyle={[themeStyles.textLighter, { color: colors.text }]}
                 titleStyle={themeStyles.searchDetailTitle}
               />

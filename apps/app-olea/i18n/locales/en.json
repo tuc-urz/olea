@@ -227,11 +227,27 @@
     "googleMaps": "Google Maps"
   },
   "search": {
-    "title": "Contacts- and room search",
+    "title": "Contacts and room search",
+    "placeholders": {
+      "all": "Search people or rooms",
+      "contacts": "Search people",
+      "rooms": "Search rooms",
+      "books": "Search books",
+      "news": "Search news"
+    },
+    "hints": {
+      "all": "Search for people or rooms.",
+      "contacts": "Enter a first or last name.",
+      "rooms": "Enter a room number or part of it.",
+      "books": "Enter a book title or search term.",
+      "news": "Enter a search term."
+    },
     "inProgress": "This process may take a moment. Please wait ...",
     "noResults": "Nothing found!",
     "noResultsTitle": "No results found",
-    "noResultsSubtitle": "We can't find any item matching with your search input.",
+    "noResultsSubtitle": "Try a different or shorter search term.",
+    "noInternetTitle": "No internet connection",
+    "noInternetSubtitle": "Check your internet connection and try again.",
     "tabs": {
       "all": "All",
       "books": "Books",

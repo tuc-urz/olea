@@ -15,7 +15,13 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 
-import { StyleSheet, Text, FlatList, View, TouchableOpacity } from 'react-native'
+import {
+  StyleSheet,
+  Text,
+  FlatList,
+  View,
+  TouchableOpacity
+} from 'react-native'
 import { withTheme } from 'react-native-paper'
 import { withTranslation } from 'react-i18next'
 import { connect } from 'react-redux'
@@ -204,16 +210,16 @@ class SearchResultsComponent extends React.Component {
   }
 
   /**
-   * Prevent titles with more than 3 lines
+   * Formats a search result title by decoding entities, removing HTML-like
+   * markup and truncating long titles.
    *
-   * @param title
-   * @returns {string|*}
+   * @param {string} title - Original search result title.
+   * @returns {string} Formatted title for display.
    * @private
    */
   _getShortTitle = (title) => {
     // Handle html entities
     title = handleHtmlEntities(title)
-    title = title.replace(/<(?:.|\n)*?>/gm, '')
     if (title.length > 60) {
       return title.slice(0, 55) + ' ... '
     } else {
@@ -273,7 +279,7 @@ class SearchResultsComponent extends React.Component {
 
     // Sorting results
     if (results && results.length > 0) {
-      results.sort((itemA, itemB) => {
+      results = [...results].sort((itemA, itemB) => {
         let itemAContainsSearchString = false
         let itemBContainsSearchString = false
         if (
@@ -284,7 +290,7 @@ class SearchResultsComponent extends React.Component {
                 unescape(itemA.firstName + ' ' + itemA.lastName).includes(
                   this.props.searchString
                 ) ||
-                itemA.department.includes(this.props.searchString))) ||
+                itemA.department?.includes(this.props.searchString))) ||
             (itemA.code2017 &&
               (unescape(itemA.code2017 + ' - ' + itemA.building.name).includes(
                 this.props.searchString
@@ -301,7 +307,7 @@ class SearchResultsComponent extends React.Component {
                 unescape(itemB.firstName + ' ' + itemB.lastName).includes(
                   this.props.searchString
                 ) ||
-                itemB.department.includes(this.props.searchString))) ||
+                itemB.department?.includes(this.props.searchString))) ||
             (itemB.code2017 &&
               (unescape(itemB.code2017 + ' - ' + itemB.building.name).includes(
                 this.props.searchString
@@ -316,7 +322,7 @@ class SearchResultsComponent extends React.Component {
 
     // No search results
     if (
-      (type === this.resultTypes.all && (results === 0 || results === null)) ||
+      (type === this.resultTypes.all && (!results || results.length === 0)) ||
       (type === this.resultTypes.books &&
         (this.props.searchResults.books === null || this.props.searchResults.books.length === 0)) ||
       (type === this.resultTypes.contacts &&

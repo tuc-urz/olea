@@ -86,7 +86,7 @@ export default function ContactDetailComponent ({ contact, ...restProps }) {
           rightAction={<AppbarAction icon='share' onPress={onShare} />}
         />
         <ScrollView style={styles.containerInner}>
-          <Headline style={styles.name}>
+          <Headline selectable style={styles.name}>
             {contact.firstName} {contact.lastName}
           </Headline>
           {contact?.building
@@ -94,7 +94,11 @@ export default function ContactDetailComponent ({ contact, ...restProps }) {
               <List.Item
                 key='building'
                 title={t('contact:building')}
-                description={contact.building}
+                description={() => (
+                  <Text selectable style={[themeStyles.textLighter, { color: theme.colors.text }]}>
+                    {contact.building}
+                  </Text>
+                )}
                 descriptionStyle={[themeStyles.textLighter, { color: theme.colors.text }]}
                 titleStyle={themeStyles.searchDetailTitle}
                 descriptionNumberOfLines={200}
@@ -118,7 +122,11 @@ export default function ContactDetailComponent ({ contact, ...restProps }) {
               <List.Item
                 key='room'
                 title={t('contact:room')}
-                description={contact.room.title}
+                description={() => (
+                  <Text selectable style={[themeStyles.textLighter, { color: theme.colors.text }]}>
+                    {contact.room.title}
+                  </Text>
+                )}
                 descriptionStyle={[themeStyles.textLighter, { color: theme.colors.text }]}
                 titleStyle={themeStyles.searchDetailTitle}
                 descriptionNumberOfLines={200}
