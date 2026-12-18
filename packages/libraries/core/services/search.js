@@ -11,6 +11,16 @@ import {
   onUpdateSearchResultsNews
 } from '../redux/actions/state'
 
+/**
+ * Coordinates asynchronous searches across the supported search categories.
+ *
+ * Search results are stored in Redux and shared across service instances.
+ * A shared request version identifies the active search and prevents
+ * delayed API responses from overwriting newer results.
+ *
+ * New searches invalidate previous requests, while additional category
+ * searches reuse the active version to preserve existing results.
+ */
 export class SearchService {
   static categories = [
     'books',
@@ -18,17 +28,25 @@ export class SearchService {
     'rooms'
   ]
 
-  // Shared across instances to prevent stale API responses from updating Redux.
+  // Keep the version static because different service instances share
+  // the same search results in Redux.
+  // Each new search or explicit reset increments this version, invalidating
+  // previous requests without cancelling the underlying API calls.
   static requestVersion = 0
 
   /**
-     * Searches all enabled categories and replaces previous search results.
-     *
-     * @param {string} searchString - Search term.
-     * @param {Function} finishedCallback - Called after all current category searches finish.
-     * @param {string[]} includedModules - Categories to include in the search.
-     * @returns {void}
-     */
+   * Starts a new search across the requested categories.
+   *
+   * Previous results are cleared and pending requests are invalidated.
+   * Category requests run in parallel to reduce the overall loading time.
+   * The completion callback is only invoked if the search is still active
+   * after all category requests have finished.
+   *
+   * @param {string} searchString - Submitted search term.
+   * @param {Function} finishedCallback - Called when the active search completes.
+   * @param {string[]} [includedModules=SearchService.categories] - Categories to search.
+   * @returns {void}
+   */
   searchAll (searchString, finishedCallback, includedModules = SearchService.categories) {
     this.clearSearchResults()
 
@@ -68,13 +86,17 @@ export class SearchService {
   }
 
   /**
-     * Searches one category and replaces previous search results.
-     *
-     * @param {string} type - Category to search.
-     * @param {string} searchString - Search term.
-     * @param {Function} finishedCallback - Called when the current search finishes.
-     * @returns {void}
-     */
+   * Starts a new search restricted to a single category.
+   *
+   * Unlike searchCategory, this method clears all previous results and
+   * invalidates pending requests because it starts a new search rather
+   * than extending an existing one.
+   *
+   * @param {string} type - Category to search (books, contacts or rooms).
+   * @param {string} searchString - Submitted search term.
+   * @param {Function} finishedCallback - Called when the active search completes.
+   * @returns {void}
+   */
   searchByType (type, searchString, finishedCallback) {
     this.clearSearchResults()
 
@@ -105,14 +127,21 @@ export class SearchService {
   }
 
   /**
-     * Loads results for one category without clearing results from other categories.
-     * Reuses the current request version to preserve results from the active search.
-     * Responses from invalidated searches are ignored.
-     *
-     * @param {string} type - Category to search (books, contacts or rooms).
-     * @param {string} searchString - Search term.
-     * @param {Function} finishedCallback - Called when the current request finishes.
-     */
+   * Extends the active search by loading an additional category.
+   *
+   * Reuses the current request version and preserves existing results.
+   * This allows missing categories to be loaded when the user switches
+   * search tabs without repeating the initial search.
+   *
+   * The caller must provide the original submitted search term to keep
+   * results from different categories associated with the same search.
+   *
+   * @param {string} type - Category to search (books, contacts or rooms).
+   * @param {string} searchString - Search term of the active search.
+   * @param {Function} finishedCallback - Called when the category request completes
+   *   and the search is still active.
+   * @returns {void}
+   */
   searchCategory (type, searchString, finishedCallback) {
     const requestVersion = SearchService.requestVersion
 
@@ -141,10 +170,18 @@ export class SearchService {
   }
 
   /**
-     * Invalidates pending search responses and clears all search results in Redux.
-     * Increasing the shared version prevents callbacks from previous searches
-     * from restoring outdated results.
-     */
+   * Clears all stored search results and invalidates pending search requests.
+   *
+   * Increment the shared request version before clearing Redux so that
+   * delayed API responses cannot restore results from a previous search.
+   *
+   * The underlying API requests are not cancelled. Their responses are
+   * ignored when their captured version no longer matches the active version.
+   *
+   * The submitted search term and local UI state are managed by the caller.
+   *
+   * @returns {void}
+   */
   clearSearchResults () {
     SearchService.requestVersion++
 
@@ -155,31 +192,35 @@ export class SearchService {
   }
 
   /**
-     * Searches for books and stores results only if the request is still current.
-     *
-     * @param {string} search - Search term.
-     * @param {Function} finishedCallback - Called after the API request completes.
-     * @param {number} requestVersion - Version used to ignore stale responses.
-     * @private
-     */
+   * Searches for books and stores results only if the request is still current.
+   *
+   * @param {string} search - Search term.
+   * @param {Function} finishedCallback - Completes the internal Promise,
+   *   even if the request has been invalidated.
+   * @param {number} requestVersion - Version captured when the request started.
+   * @private
+   */
   _searchForBooks (search, finishedCallback, requestVersion) {
     const urlEncodedSearch = encodeURIComponent(search)
     libraryApi.getSearchForBooks(urlEncodedSearch, (results) => {
       if (requestVersion === SearchService.requestVersion) {
         store.dispatch(onUpdateSearchResultsBooks(results))
       }
+
+      // Resolve the pending Promise even when the response is stale.
       finishedCallback()
     })
   }
 
   /**
-     * Searches for contacts and stores results only if the request is still current.
-     *
-     * @param {string} search - Search term.
-     * @param {Function} finishedCallback - Called after the API request completes.
-     * @param {number} requestVersion - Version used to ignore stale responses.
-     * @private
-     */
+   * Searches for contacts and stores results only if the request is still current.
+   *
+   * @param {string} search - Search term.
+   * @param {Function} finishedCallback - Completes the internal Promise,
+   *   even if the request has been invalidated.
+   * @param {number} requestVersion - Version captured when the request started.
+   * @private
+   */
   _searchForContacts (search, finishedCallback, requestVersion) {
     const urlEncodedSearch = encodeURIComponent(search)
 
@@ -187,18 +228,21 @@ export class SearchService {
       if (requestVersion === SearchService.requestVersion) {
         store.dispatch(onUpdateSearchResultsContacts(results))
       }
+
+      // Resolve the pending Promise even when the response is stale.
       finishedCallback()
     })
   }
 
   /**
-     * Searches for rooms and stores results only if the request is still current.
-     *
-     * @param {string} search - Search term.
-     * @param {Function} finishedCallback - Called after the API request completes.
-     * @param {number} requestVersion - Version used to ignore stale responses.
-     * @private
-     */
+   * Searches for rooms and stores results only if the request is still current.
+   *
+   * @param {string} search - Search term.
+   * @param {Function} finishedCallback - Completes the internal Promise,
+   *   even if the request has been invalidated.
+   * @param {number} requestVersion - Version captured when the request started.
+   * @private
+   */
   _searchForRooms (search, finishedCallback, requestVersion) {
     const urlEncodedSearch = encodeURIComponent(search)
 
@@ -206,24 +250,29 @@ export class SearchService {
       if (requestVersion === SearchService.requestVersion) {
         store.dispatch(onUpdateSearchResultsRooms(results))
       }
+
+      // Resolve the pending Promise even when the response is stale.
       finishedCallback()
     })
   }
 
   /**
-     * Loads news from the configured feed and stores results only if the request is still current.
-     *
-     * @param {string} search - Reserved for the future news search implementation.
-     * @param {Function} finishedCallback - Called after the API request completes.
-     * @param {number} requestVersion - Version used to ignore stale responses.
-     * @private
-     */
+   * Loads news from the configured feed and stores results only if the request is still current.
+   *
+   * @param {string} search - Reserved for the future news search implementation.
+   * @param {Function} finishedCallback - Completes the internal Promise,
+   *   even if the request has been invalidated.
+   * @param {number} requestVersion - Version captured when the request started.
+   * @private
+   */
   _searchForNews (search, finishedCallback, requestVersion) {
     // TODO Replace with code below
     feedApi.getFeedById(3, res => {
       if (requestVersion === SearchService.requestVersion) {
         store.dispatch(onUpdateSearchResultsNews(res))
       }
+
+      // Resolve the pending Promise even when the response is stale.
       finishedCallback()
     })
 

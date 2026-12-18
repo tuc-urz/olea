@@ -14,8 +14,12 @@ import rootReducer from './reducers'
 /**
  * Clears temporary search data while preserving other state properties.
  *
- * @param {Object} state - Redux stateReducer state.
- * @returns {Object} State without temporary search data.
+ * Search terms and results belong to the current search session and
+ * should not be restored after restarting the app.
+ * Other persisted state properties remain unaffected.
+ *
+ * @param {Object} state - State of the stateReducer.
+ * @returns {Object} State with empty search terms and results.
  */
 function resetTemporarySearchState (state) {
   return {
@@ -30,8 +34,9 @@ function resetTemporarySearchState (state) {
   }
 }
 
-// Reset temporary search data when persisting and restoring the Redux state.
-// Other properties of stateReducer remain unchanged.
+// Apply the reset in both directions to prevent search data from being
+// persisted and to discard previously stored search data on rehydration.
+// Restrict the transform to stateReducer to preserve other reducers.
 const searchStateTransform = createTransform(
   resetTemporarySearchState,
   resetTemporarySearchState,
