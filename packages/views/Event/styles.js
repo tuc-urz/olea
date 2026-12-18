@@ -64,24 +64,6 @@ export default function(theme) {
       loadingIndicator: {
         color: theme.colors.loadingIndicator
       },
-      // Aufklappbare Zeitslots im Tab "Weitere Veranstaltungen":
-      // Pfeil, Hintergrund der Kopfzeile, Info-Icon und Titeltext
-      timeslotChevron: {
-        color: theme.colors.icon
-      },
-      timeslotHeader: {
-        backgroundColor: theme.colors.surface ?? theme.colors.background
-      },
-      timeslotIcon: {
-        color: theme.colors.icon
-      },
-      timeslotTitle: {
-        fontSize: theme.fontSizes.l,
-        ...theme.fonts.light,
-        marginTop: 10,
-        marginBottom: 10,
-        color: theme.colors.text
-      },
       title:{
         fontSize: theme.fontSizes.xxl,
         color: theme.colors.jobsTitleColor
