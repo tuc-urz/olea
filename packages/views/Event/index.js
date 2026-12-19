@@ -196,6 +196,8 @@ function AllEventList ({ query }) {
   const [events, refreshEvents] = useEvents()
   const { t } = useTranslation()
 
+  // Veranstaltungen neu vom Server laden, sobald die Liste angezeigt wird, damit keine veralteten gespeicherten Daten zu sehen sind
+  // refreshEvents ist im EventContext per useCallback stabil und ändert sich nur mit dem API-Client, deshalb läuft der Effekt praktisch nur einmal
   useEffect(
     () => {
       refreshEvents()
