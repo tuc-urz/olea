@@ -22,8 +22,9 @@ import {
   ActivityIndicator,
   Dimensions,
   FlatList,
+  Keyboard,
+  Platform,
   SafeAreaView,
-  ScrollView,
   StyleSheet,
   Text,
   View
@@ -32,17 +33,15 @@ import {
 import { useTranslation } from 'react-i18next'
 import {
   Appbar,
-  List,
+  Searchbar,
   useTheme
 } from 'react-native-paper'
 import {
   TabView,
-  TabBar,
-  SceneMap
+  TabBar
 } from 'react-native-tab-view'
 import { useNavigation } from '@react-navigation/native'
 
-import moment from 'moment'
 import { DateTime } from 'luxon'
 
 import EventContextProvider, { usePersonalEvents, usePersonalEventsCode, useEvents } from '../../context/context-event'
@@ -54,110 +53,151 @@ import EventCardComponent from '../../components/EventCard';
 import componentStyles from './styles'
 
 /**
- * Groups events into non-empty time slots based on when each event begins.
- * @param {Object[]} allEvents - Events to group, each with a begin timestamp.
- * @param {string} start - ISO timestamp at which the first slot starts.
- * @param {string} end - ISO timestamp up to which slots are generated.
- * @param {number} length - Duration of each slot in hours.
- * @returns {Object[]} Slots with a start timestamp as ID, display times and matching events.
+ * Normalisiert einen Text für die Suche: Kleinschreibung und ohne diakritische Zeichen,
+ * damit z. B. "horsaal" auch "Hörsaal" und "cafe" auch "Café" findet.
+ * @param {*} value - Zu normalisierender Wert
+ * @returns {string} Normalisierter Text, leer für nicht vorhandene Werte
  */
-function generateTimeslots (allEvents, start, end, length) {
-  const timeslotList = []
-  /*
-    For-Loop that loops from the start to the end in increments provided by length
-    So that there are timeslots from the start to the end of the event day
-  */
-  for (let timeSlot = moment(start); timeSlot.isSameOrBefore(end); timeSlot.add(length, 'hours')) {
-    // Define start and end(start + length) for each timeslot
-    const timeslotStart = moment(timeSlot)
-    const timeslotEnd = moment(timeSlot).add(length, 'hours')
-    const eventsInTimeslot = allEvents.filter(
-      currentEvent =>
-        moment(currentEvent.begin).isSameOrAfter(timeslotStart) &&
-        moment(currentEvent.begin).isBefore(timeslotEnd)
-    )
+function normalizeSearchText (value) {
+  // null/undefined als leeren Text behandeln, andere Werte in Text umwandeln
+  return String(value ?? '')
+    // Groß-/Kleinschreibung angleichen: "Hörsaal" -> "hörsaal"
+    .toLowerCase()
+    // Normalisieren des Suchstrings: Zeichen mit Akzent in Grundbuchstabe + Akzentzeichen zerlegen ("ö" -> "o" + Trema)
+    // N: Normalization – Unicode-Normalisierung, damit gleich aussehende Zeichen auch gleich gespeichert sind
+    // F: Form – eine der vier festgelegten Unicode-Normalformen (NFC, NFD, NFKC, NFKD)
+    // D: Decomposition – kanonische Zerlegung statt Zusammensetzung (C: Composition)
+    .normalize('NFD')
+    // abgetrennte Akzentzeichen (Unicode-Block "Combining Diacritical Marks") entfernen: "hörsaal" -> "horsaal"
+    .replace(/[\u0300-\u036f]/g, '')
+}
 
-    if (eventsInTimeslot.length > 0) {
-      timeslotList.push({
-        id: timeslotStart.toISOString(),
-        startTs: timeslotStart.format('HH:mm'),
-        endTs: timeslotEnd.format('HH:mm'),
-        eventsTs: eventsInTimeslot
-      })
-    }
+/**
+ * Filtert Veranstaltungen anhand eines Suchbegriffs.
+ * Durchsucht werden Titel, Beschreibung, Ort und der übersetzte Veranstaltungstyp.
+ * Besteht der Suchbegriff aus mehreren Wörtern, muss jedes Wort vorkommen.
+ * @param {Object[]|null|undefined} events - Zu filternde Veranstaltungen
+ * @param {string} query - Suchbegriff
+ * @param {function} t - Übersetzungsfunktion für den Veranstaltungstyp
+ * @returns {Object[]|null|undefined} Gefilterte Veranstaltungen, unverändert wenn kein Suchbegriff gesetzt ist
+ */
+function filterEvents (events, query, t) {
+  // Suchbegriff normalisieren (Kleinschreibung, ohne Akzente) und in einzelne Suchwörter zerlegen
+  const terms = normalizeSearchText(query)
+    // an Leerraum (Leerzeichen, Tabs, Zeilenumbrüche) in Wörter trennen
+    .split(/\s+/)
+    // leere Einträge entfernen, z. B. durch führende, abschließende oder doppelte Leerzeichen
+    .filter(Boolean)
+
+  if (Array.isArray(events) && terms.length > 0) {
+    // Nur Veranstaltungen behalten, in denen jedes Suchwort vorkommt
+    return events.filter(event => {
+      const haystack = normalizeSearchText(
+        [
+          event?.title,
+          event?.description,
+          event?.location,
+          event?.type ? t(`event:type:${event.type}`) : null
+        ].join(' ')
+      )
+      // Treffer, wenn jedes Suchwort im Suchtext der Veranstaltung vorkommt
+      // every: true nur, wenn die Bedingung für alle Suchwörter gilt (UND-Verknüpfung)
+      // includes: true, wenn das Suchwort als Teilstring im Suchtext steht, z. B. "vor" in "vortrag"
+      return terms.every(term => haystack.includes(term))
+    })
+  } else {
+    // Ohne Veranstaltungsliste (wird noch geladen) oder ohne Suchbegriff unverändert zurückgeben
+    return events
   }
-
-  return timeslotList
 }
 
 /**
- * Renders event cards inside the scroll container provided by the current tab.
- * @param {Object} props - Component props.
- * @param {Object[]} [props.items=[]] - Events to display in their existing order.
+ * Liste von Veranstaltungskarten mit Lade- und Leerzustand.
+ * @param {Object} props - Eigenschaften der Komponente
+ * @param {Object[]|null|undefined} props.events - Anzuzeigende Veranstaltungen. Ist der Wert kein Array, werden die Veranstaltungen noch geladen.
+ * @param {string} [props.emptyText] - Hinweis, wenn keine Veranstaltungen anzuzeigen sind
  */
-function EventList ({ items: events = [], styles }) {
-  const { t } = useTranslation()
-
-  return (
-    <>
-      {
-        events
-          ?.map(
-            (event) => {
-              const startTime = DateTime.fromISO(event.begin).toLocaleString(DateTime.TIME_24_SIMPLE)
-              const endTime = DateTime.fromISO(event.end).toLocaleString(DateTime.TIME_24_SIMPLE)
-
-              return (
-                <EventCardComponent
-                  key={event.id}
-                  type={event?.type ? t(`event:type:${event.type}`) : null}
-                  title={event?.title}
-                  location={event?.location}
-                  locationUrl={event?.locationUrl}
-                  description={event?.description}
-                  times={{ start: startTime, end: endTime }}
-                />
-              )
-            }
-          ) ??
-        null
-      }
-    </>
-  )
-}
-
-/**
- * Renders the time slots for the All Events tab, with one slot open at a time.
- */
-function EventTimeslotList () {
-  const componentName = EventTimeslotList.name
+function EventList ({ events, emptyText }) {
   const theme = useTheme()
-  const [events, refreshEvents] = useEvents()
   const { t } = useTranslation()
 
   const styles = useMemo(
     () => StyleSheet.create(componentStyles(theme)),
-    [theme, componentStyles]
+    [theme]
   )
 
-  const timeslots = useMemo(
-    () => {
-      if (Array.isArray(events) && events.length > 0) {
-        // get the value of the start-prop of the earliest-event
-        const earliestEvent = events.reduce((previousEvent, currentEvent) => { return currentEvent.begin < previousEvent.begin ? currentEvent : previousEvent })
-        // get the value of the end-prop of the latest-event
-        const latestEvent = events.reduce((previousEvent, currentEvent) => { return currentEvent.end > previousEvent.end ? currentEvent : previousEvent })
-        return generateTimeslots(events, earliestEvent.begin, latestEvent.end, 1.5)
-      } else if (Array.isArray(events) && events.length === 0) {
-        return []
-      } else {
-        console.debug(componentName, ':', 'No events to Generate timeslots')
-        return null
-      }
+  // Eigene Callback für die FlatList: renderItem erwartet eine Funktion, die für jede Zeile die Karte einer Veranstaltung liefert
+  // Die FlatList ruft sie nur für sichtbare Zeilen auf, weil sie lange Listen virtualisiert
+  // Die Funktion steht in der Komponente, weil sie die Übersetzungsfunktion t aus useTranslation für den Veranstaltungstyp braucht
+  // useCallback übergibt bei jedem Rendern dieselbe Funktion, sonst müsste die FlatList alle sichtbaren Zeilen neu zeichnen
+  // Neu erzeugt wird die Funktion nur, wenn sich t ändert, z. B. nach einem Sprachwechsel
+  const renderEvent = useCallback(
+    ({ item: event }) => {
+      const startTime = DateTime.fromISO(event.begin).toLocaleString(DateTime.TIME_24_SIMPLE)
+      const endTime = DateTime.fromISO(event.end).toLocaleString(DateTime.TIME_24_SIMPLE)
+
+      return (
+        <EventCardComponent
+          type={event?.type ? t(`event:type:${event.type}`) : null}
+          title={event?.title}
+          location={event?.location}
+          locationUrl={event?.locationUrl}
+          description={event?.description}
+          times={{ start: startTime, end: endTime }}
+        />
+      )
     },
-    [events, generateTimeslots]
+    [t]
   )
 
+  if (Array.isArray(events)) {
+    // Veranstaltungen sind geladen und werden als Liste angezeigt
+    return (
+      <FlatList
+        data={events}
+        keyExtractor={(event, index) => String(event?.id ?? index)}
+        renderItem={renderEvent}
+        // Tipps auf Elemente der Liste wirken auch bei geöffneter Tastatur, z. B. auf den Link zum Veranstaltungsort
+        // handled: Die Tastatur bleibt offen, wenn ein antippbares Element den Tipp verarbeitet. Sonst schließt sie sich.
+        keyboardShouldPersistTaps='handled'
+        // Die Tastatur schließt sich, sobald die Liste mit dem Finger gezogen wird
+        // on-drag: Schließen beim Beginn der Ziehbewegung (unterstützt von iOS und Android)
+        keyboardDismissMode='on-drag'
+        // Zusätzliche Absicherung: Tastatur beim Beginn des Scrollens explizit schließen
+        onScrollBeginDrag={Keyboard.dismiss}
+        ListEmptyComponent={
+          emptyText
+            ? (
+              <View style={styles.content}>
+                <Text style={styles.emptyText}>{emptyText}</Text>
+              </View>
+              )
+            : null
+        }
+      />
+    )
+  } else {
+    // Veranstaltungen werden noch geladen oder konnten nicht abgerufen werden
+    return (
+      <View style={styles.content}>
+        <Text style={styles.emptyText}>{t('canteen:notAvailable')}</Text>
+        <ActivityIndicator style={styles.activity} size='large' color={styles.loadingIndicator.color} />
+      </View>
+    )
+  }
+}
+
+/**
+ * Tab "Weitere Veranstaltungen": alle Veranstaltungen, nach Startzeit sortiert und nach dem Suchbegriff gefiltert.
+ * @param {Object} props - Eigenschaften der Komponente
+ * @param {string} props.query - Aktueller Suchbegriff
+ */
+function AllEventList ({ query }) {
+  const [events, refreshEvents] = useEvents()
+  const { t } = useTranslation()
+
+  // Veranstaltungen neu vom Server laden, sobald die Liste angezeigt wird, damit keine veralteten gespeicherten Daten zu sehen sind
+  // refreshEvents ist im EventContext per useCallback stabil und ändert sich nur mit dem API-Client, deshalb läuft der Effekt praktisch nur einmal
   useEffect(
     () => {
       refreshEvents()
@@ -165,92 +205,31 @@ function EventTimeslotList () {
     [refreshEvents]
   )
 
-  /**
-   * Rendert das Info-Icon links in der Kopfzeile eines Zeitslots.
-   * Die Farbe kommt aus dem Style-Schlüssel `timeslotIcon`.
-   */
-  function renderTimeslotIcon () {
-    return (
-      <View style={[theme.themeStyles.cardLeftIcon, { marginStart: 5 }]}>
-        <IconsOpenasist icon='info' size={25} color={styles.timeslotIcon.color} />
-      </View>
-    )
-  }
+  const filteredEvents = useMemo(
+    () => filterEvents(events, query, t),
+    [events, query, t]
+  )
 
-  /**
-   * Rendert den Pfeil rechts in der Kopfzeile eines Zeitslots.
-   * Ersetzt den Standard-Pfeil von react-native-paper, dessen Farbe nicht aus unserem Theme kommt und im Dunkelmodus kaum sichtbar war.
-   * @param {Object} props - Von List.Accordion übergebene Eigenschaften
-   * @param {boolean} props.isExpanded - Ob der Zeitslot aufgeklappt ist
-   */
-  function renderTimeslotChevron ({ isExpanded }) {
-    return (
-      <List.Icon
-        icon={isExpanded ? 'chevron-up' : 'chevron-down'}
-        color={styles.timeslotChevron.color}
-      />
-    );
-  }
-
-  /**
-   * Renders a collapsible time slot with its scheduled events.
-   * @param {Object} row - FlatList render data for the current row.
-   * @param {Object} row.item - Time slot with its ID, display times and events.
-   */
-  function renderTimeslot ({ item: timeslot }) {
-    const title = `${timeslot.startTs} ${t('event:type.to')} ${timeslot.endTs} ${t('event:type.oclock')}`
-
-    return (
-      <List.Accordion
-        id={timeslot.id}
-        title={title}
-        titleNumberOfLines={0}
-        titleStyle={styles.timeslotTitle}
-        style={styles.timeslotHeader}
-        left={renderTimeslotIcon}
-        right={renderTimeslotChevron}
-      >
-        <View style={{ paddingLeft: 0 }}>
-          <EventList items={timeslot.eventsTs} />
-        </View>
-      </List.Accordion>
-    )
-  }
-
-  return Array.isArray(timeslots)
-    ? timeslots.length > 0
-      ? (
-        <List.AccordionGroup>
-          <FlatList
-            data={timeslots}
-            keyExtractor={timeslot => timeslot.id}
-            renderItem={renderTimeslot}
-          />
-        </List.AccordionGroup>
-        )
-      : (
-        // Die Veranstaltungsliste ist leer, es werden aktuell keine Veranstaltungen angeboten
-        <View style={styles.content}>
-          <Text style={styles.emptyText}>Es werden gerade keine Veranstalltungen angeboten</Text>
-        </View>
-        )
-    : (
-      // Veranstaltungen werden noch geladen oder konnten nicht abgerufen werden
-      <View style={styles.content}>
-        <Text style={styles.emptyText}>{t('canteen:notAvailable')}</Text>
-        <ActivityIndicator style={styles.activity} size='large' color={styles.loadingIndicator.color} />
-      </View>
-      )
+  return (
+    <EventList
+      events={filteredEvents}
+      emptyText={
+        query?.trim()
+          ? t('event:search.noResults', { query: query.trim() })
+          : t('event:noEvents')
+      }
+    />
+  )
 }
 
-function SelectedEventList () {
-  const theme = useTheme()
+/**
+ * Tab "Meine Veranstaltungen": persönliche Veranstaltungen, nach dem Suchbegriff gefiltert.
+ * @param {Object} props - Eigenschaften der Komponente
+ * @param {string} props.query - Aktueller Suchbegriff
+ */
+function SelectedEventList ({ query }) {
   const [personalEvents, refreshPersonalEvents] = usePersonalEvents()
-
-  const styles = useMemo(
-    () => StyleSheet.create(componentStyles(theme)),
-    [theme, componentStyles]
-  )
+  const { t } = useTranslation()
 
   useEffect(
     () => {
@@ -259,20 +238,22 @@ function SelectedEventList () {
     [refreshPersonalEvents]
   )
 
+  const filteredEvents = useMemo(
+    () => filterEvents(personalEvents, query, t),
+    [personalEvents, query, t]
+  )
+
   return (
-    <ScrollView>
-      <EventList
-        styles={styles}
-        items={personalEvents}
-      />
-    </ScrollView>
+    <EventList
+      events={filteredEvents}
+      emptyText={
+        query?.trim()
+          ? t('event:search.noResults', { query: query.trim() })
+          : t('event:noPersonalEvents')
+      }
+    />
   )
 }
-
-const TabViewScenes = SceneMap({
-  all_events: EventTimeslotList,
-  personal_events: SelectedEventList
-})
 
 export default function EventsView (props) {
   const [personalEventsCode] = usePersonalEventsCode()
@@ -283,6 +264,7 @@ export default function EventsView (props) {
 
   const [showCodeInput, setShowCodeInput] = useState(!personalEventsCode)
   const [tabIndex, setTabIndex] = useState(0)
+  const [searchQuery, setSearchQuery] = useState('')
 
   const tabRoutes = useMemo(
     () =>
@@ -331,6 +313,21 @@ export default function EventsView (props) {
     [showCodeInput, setShowCodeInput, styles]
   )
 
+  // Rendert den Inhalt des jeweiligen Event-Tabs und reicht dabei den aktuellen Suchbegriff weiter
+  const renderEventTabScene = useCallback(
+    ({ route }) => {
+      switch (route.key) {
+        case 'personal_events':
+          return <SelectedEventList query={searchQuery} />
+        case 'all_events':
+          return <AllEventList query={searchQuery} />
+        default:
+          return null
+      }
+    },
+    [searchQuery]
+  )
+
   const closeCodeInput = useCallback(
     () => setShowCodeInput(false),
     [setShowCodeInput]
@@ -365,6 +362,27 @@ export default function EventsView (props) {
             )
           : (
             <View style={themeStyles.container}>
+              <Searchbar
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                onSubmitEditing={Keyboard.dismiss}
+                returnKeyType='search'
+                icon={props => <IconsOpenasist {...props} icon='search' color={styles.searchBarIcon.color} />}
+                style={styles.searchBar}
+                inputStyle={styles.searchBarInput}
+                placeholder={t('event:search.placeholder')}
+                placeholderTextColor={styles.searchBarPlaceholder.color}
+                clearAccessibilityLabel={t('accessibility:search:searchBarClearButton')}
+                // nur Android: Farbe des Cursors und der Auswahlmarker. Unter iOS gibt es diese Props nicht, sie werden ignoriert.
+                cursorColor={styles.searchBarAccent.color}
+                selectionHandleColor={styles.searchBarAccent.color}
+                // Plattformunterscheidung, weil selectionColor auf iOS und Android unterschiedlich wirkt:
+                // iOS: selectionColor färbt Cursor, Auswahlmarker und markierten Text gemeinsam, weil cursorColor und selectionHandleColor dort fehlen.
+                // Ergebnis unter iOS: Cursor und Auswahl erscheinen in der Akzentfarbe der Suche, so wie unter Android.
+                // Android: Cursor und Auswahlmarker kommen bereits aus den beiden Props oben, selectionColor färbt nur den Hintergrund des markierten Texts.
+                // Ergebnis unter Android: Markierter Text wird in der Primärfarbe des Themes hinterlegt, wie in der Suchansicht der App.
+                selectionColor={Platform.OS === 'ios' ? styles.searchBarAccent.color : theme.colors.primary}
+              />
               <TabView
                 index={tabIndex}
                 navigationState={{ index: tabIndex, routes: tabRoutes }}
@@ -380,7 +398,7 @@ export default function EventsView (props) {
                     indicatorStyle={themeStyles.tabIndicator}
                     tabStyle={{ paddingHorizontal: 20 }}
                   />}
-                renderScene={TabViewScenes}
+                renderScene={renderEventTabScene}
               />
             </View>
             )

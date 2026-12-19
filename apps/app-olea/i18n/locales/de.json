@@ -383,6 +383,12 @@
     }
   },
   "event": {
+    "noEvents": "Es werden gerade keine Veranstaltungen angeboten.",
+    "noPersonalEvents": "Du hast noch keine Veranstaltungen ausgewählt.",
+    "search": {
+      "placeholder": "Veranstaltungen durchsuchen ...",
+      "noResults": "Keine Veranstaltungen zu „{{query}}“ gefunden."
+    },
     "locationLinkAlert": {
       "title": "Link kann nicht geöffnet werden",
       "message": "Der Link zum Veranstaltungsort konnte nicht geöffnet werden.\n\nLink: {{link}}",
